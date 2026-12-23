@@ -1,0 +1,90 @@
+# A push to main with a new version (package.json) makes that version: the installer for Windows,
+# the app for Android and update.json. They go into the one release `next`, in the place of the
+# version before, and apps with "Receive immediate updates" have it within the hour. weekly.yml gives
+# a version to everyone. Nothing is built for a push without a new version.
+#
+# Secrets: UPDATE_KEY (and UPDATE_KEY_PASSWORD, may be empty) signs the installer, ANDROID_KEY (the
+# keystore as base64) and ANDROID_KEY_PASSWORD the app for Android.
+name: Build
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: build
+  cancel-in-progress: true
+jobs:
+  look:
+    if: github.repository == 'cubosaur/bento'
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.look.outputs.version }}
+    steps:
+      - uses: actions/checkout@v7
+      - id: look
+        env: { GH_TOKEN: '${{ github.token }}', GH_REPO: '${{ github.repository }}' }
+        run: node scripts/releases.mjs look >> "$GITHUB_OUTPUT"
+  windows:
+    needs: look
+    if: needs.look.outputs.version
+    runs-on: windows-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-node@v7
+        with: { node-version: 24, cache: npm }
+      - run: npm ci
+      - run: npm run build
+      - run: cargo test
+        working-directory: desktop/src-tauri
+      - name: The key
+        shell: bash
+        env: { KEY: '${{ secrets.UPDATE_KEY }}' }
+        run: |
+          [ -n "$KEY" ] || { echo "::error::the secret UPDATE_KEY is not set"; exit 1; }
+          printf '%s' "$KEY" > "$RUNNER_TEMP/updater.key"
+      - shell: bash
+        env: { BENTO_UPDATE_KEY_PASSWORD: '${{ secrets.UPDATE_KEY_PASSWORD }}' }
+        run: BENTO_UPDATE_KEY="$RUNNER_TEMP/updater.key" npm run desktop:release
+      - uses: actions/upload-artifact@v7
+        with: { name: windows, path: desktop/release, if-no-files-found: error, retention-days: 30 }
+  android:
+    needs: look
+    if: needs.look.outputs.version
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 24, cache: npm }
+      - uses: actions/setup-java@v6
+        with: { distribution: temurin, java-version: 17 }
+      - run: npm ci
+      - run: rustup target add aarch64-linux-android x86_64-linux-android
+      - name: The key
+        env: { KEY: '${{ secrets.ANDROID_KEY }}', PASS: '${{ secrets.ANDROID_KEY_PASSWORD }}' }
+        run: |
+          [ -n "$KEY" ] || { echo "::error::the secret ANDROID_KEY is not set"; exit 1; }
+          printf '%s' "$KEY" | base64 -d > "$RUNNER_TEMP/android.jks"
+          printf '%s' "$PASS" > "$RUNNER_TEMP/android.jks.pass"
+      - run: BENTO_ANDROID_KEY="$RUNNER_TEMP/android.jks" npm run android:release
+        env: { BENTO_ANDROID: /home/runner/android }
+      - run: mv android/release/Bento-*.apk Bento.apk
+      - uses: actions/upload-artifact@v7
+        with: { name: android, path: Bento.apk, if-no-files-found: error, retention-days: 30 }
+  publish:
+    needs: [windows, android]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    # (Never while weekly.yml copies the files.)
+    concurrency: releases
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with: { path: files, merge-multiple: true }
+      - run: node scripts/releases.mjs next files
+        env: { GH_TOKEN: '${{ github.token }}', GH_REPO: '${{ github.repository }}' }
