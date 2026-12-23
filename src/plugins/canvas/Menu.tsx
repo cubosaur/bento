@@ -78,7 +78,7 @@ export function CanvasMenu({ editor, session }: { editor: Editor; session: Sessi
         { icon: 'back', label: 'Send to back', key: key('Ctrl+['), onPick: () => editor.back() },
       ],
     },
-    !isLocked && sel.some((e) => e.group) && { icon: 'group', label: 'Ungroup', key: key('Ctrl+Shift+G'), onPick: () => editor.ungroup() },
+    !isLocked && sel.some((e) => e.group) && { icon: 'ungroup', label: 'Ungroup', key: key('Ctrl+Shift+G'), onPick: () => editor.ungroup() },
     !isLocked && sel.length > 1 && !sel.some((e) => e.group) && { icon: 'group', label: 'Group', key: key('Ctrl+G'), onPick: () => editor.group() },
     !isLocked && sel.some((e) => e.r) && editor.rotatable().length > 0 && { icon: 'undo', label: 'Straighten', onPick: () => editor.resetRotation() },
     'sep',

@@ -331,7 +331,7 @@ function pickedParts(editor: Editor, session: Session, menu: (e: React.MouseEven
           <Btn icon="alignT" label="Align top (Alt+W)" onClick={() => editor.align('top')} />
           <Btn icon="alignM" label="Align middle (Alt+V)" onClick={() => editor.align('middle')} />
           <Btn icon="rows" label="Arrange in rows" onClick={() => editor.arrange()} />
-          <Btn icon="group" label={grouped ? 'Ungroup (Ctrl+Shift+G)' : 'Group (Ctrl+G)'} active={grouped} onClick={() => (grouped ? editor.ungroup() : editor.group())} />
+          <Btn icon={grouped ? 'ungroup' : 'group'} label={grouped ? 'Ungroup (Ctrl+Shift+G)' : 'Group (Ctrl+G)'} active={grouped} onClick={() => (grouped ? editor.ungroup() : editor.group())} />
           <Line />
         </>
       )}

@@ -69,6 +69,8 @@ const P: Record<string, string> = {
   flipH: 'M12 3v18M9 7L4 17h5zM15 7l5 10h-5z',
   flipV: 'M3 12h18M7 9l10-5v5zM7 15l10 5v-5z',
   group: 'M3 3h5M3 3v5M21 3h-5M21 3v5M3 21h5M3 21v-5M21 21h-5M21 21v-5M8 8h8v8H8z',
+  // The same frame, open at a corner, and the square out of it.
+  ungroup: 'M3 8.5h4M3 8.5v4M3 21h4M3 21v-4M15.5 21h-4M15.5 21v-4M13.5 3H21v7.5h-7.5z',
   alignL: 'M4 3v18M8 7h10v4H8zM8 14h6v4H8z',
   alignC: 'M12 3v18M6 7h12v4H6zM8 14h8v4H8z',
   alignR: 'M20 3v18M6 7h10v4H6zM10 14h6v4h-6z',
