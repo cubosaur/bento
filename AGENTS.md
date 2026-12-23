@@ -53,4 +53,4 @@ Look at a change of the page at 1280 × 800 and at 375 × 780, dark and light.
 
 ## A version
 
-`npm run set-version` gives the page and both apps the next number. `CHANGELOG.md` gets a line for each change, for the person who uses Bento: a bold title, at most one short sentence. A tag `v2.3.0` builds and publishes it for those who want every version, and on Thursday it goes to everyone (`.github/workflows/`).
+`npm run set-version` gives the page and both apps the next number. `CHANGELOG.md` gets a line for each change, for the person who uses Bento: a bold title, at most one short sentence. On `main` a new number is built at once, into the one release `next` for those who want every version, and on Thursday it goes to everyone as a release of its own (`.github/workflows/`, `scripts/releases.mjs`).

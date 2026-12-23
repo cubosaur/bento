@@ -49,4 +49,4 @@ A PIN stops someone at your open Bento, not someone who has your files: the data
 | On | On | Every version as soon as it is out |
 | Off | | Only when you click **Check for updates** |
 
-The weekly version has been in use for at least a day before you get it.
+Every version is built by GitHub as soon as it is made. The weekly one has been out for at least a day before you get it.

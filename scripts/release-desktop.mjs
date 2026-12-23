@@ -1,5 +1,5 @@
 // Builds and signs the installer of the Windows app, with the update.json that the installed apps
-// ask for (desktop/src-tauri/src/update.rs). .github/workflows/release.yml runs it and publishes.
+// ask for (desktop/src-tauri/src/update.rs). .github/workflows/build.yml runs it and publishes.
 //
 //   npm run desktop:release
 //
@@ -41,8 +41,12 @@ fs.copyFileSync(path.join(root, 'desktop/src-tauri/target/release/bundle/nsis', 
 run(['signer', 'sign', '-f', KEY, '-p', process.env.BENTO_UPDATE_KEY_PASSWORD ?? '', exe], true);
 const signature = fs.readFileSync(`${exe}.sig`, 'utf8').trim();
 fs.rmSync(`${exe}.sig`);
+// (Which release it is in, and what is new since then: scripts/releases.mjs. The commit goes with it: the
+// newest one that is about more than the workflows, since GitHub lets no workflow make a release of such
+// a commit.)
+const commit = spawnSync('git', ['log', '-1', '--format=%H', '--', '.', ':(exclude).github/workflows'], { cwd: root, encoding: 'utf8' }).stdout.trim();
 fs.writeFileSync(
   path.join(out, 'update.json'),
-  `${JSON.stringify({ version, notes: notes(version, { windows: true }), pub_date: new Date().toISOString(), platforms: { 'windows-x86_64': { signature, url: `https://github.com/cubosaur/bento/releases/download/v${version}/Bento-setup.exe` } } }, null, 2)}\n`,
+  `${JSON.stringify({ version, commit, notes: notes(version, { windows: true }), pub_date: new Date().toISOString(), platforms: { 'windows-x86_64': { signature, url: `https://github.com/cubosaur/bento/releases/download/next/Bento-setup.exe` } } }, null, 2)}\n`,
 );
 console.log(`Bento ${version}: ${(fs.statSync(exe).size / 1e6).toFixed(1)} MB in desktop/release`);
