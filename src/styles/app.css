@@ -5845,6 +5845,10 @@ button.cs-card:hover {
   flex-wrap: wrap;
   min-height: 32px;
 }
+/* A word at the end of a row that leads somewhere: as high as a finger needs. */
+.set-link {
+  padding: 8px 0 8px 20px;
+}
 /* The buttons at the end of a row: one group, so they stay on one line with each other. */
 .set-actions {
   display: flex;

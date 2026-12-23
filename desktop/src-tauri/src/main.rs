@@ -13,6 +13,7 @@ mod local;
 mod notices;
 mod server;
 mod tabs;
+mod taskbar;
 mod tray;
 mod update;
 mod window;
@@ -358,6 +359,7 @@ fn main() {
             tauri::async_runtime::spawn_blocking(move || responder.respond(ask_here(&app, request)));
         })
         .setup(|app| {
+            taskbar::own_id(app.handle());
             let dev = dev_home();
             #[allow(unused_mut)]
             let mut browser_args = String::from("--disable-features=msWebOOUI,msPdfOOUI,msSmartScreenProtection");
@@ -412,6 +414,7 @@ fn main() {
                 hosting::share_at_start(app.handle());
             }
             update::start(app.handle());
+            taskbar::ask_at_start(app.handle());
             Ok(())
         })
         .on_window_event(|window, event| {

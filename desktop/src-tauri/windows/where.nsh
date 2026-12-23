@@ -19,6 +19,7 @@ Var bento.w.Address
 !macro MUI_PAGE_DIRECTORY
   Page custom BentoWhere BentoWhereLeave
   !insertmacro BENTO_WHERE_FUNCTIONS
+  !insertmacro BENTO_EARLIER_FUNCTIONS
   !insertmacro MUI_PAGE_INIT
   !insertmacro MUI_PAGEDECLARATION_DIRECTORY
 !macroend

@@ -1,5 +1,5 @@
 //! App updates: the versions of Bento on GitHub. Each one has a signed installer and an
-//! update.json (Tauri updater format; .github/workflows/release.yml makes both). Nothing but the
+//! update.json (Tauri updater format; .github/workflows/build.yml makes both). Nothing but the
 //! question goes out: no cookie, and nothing about the person or their server.
 //!
 //! When the page asks (after sign-in, and when it sees a new Bento on the server) and every
@@ -23,8 +23,8 @@ use url::Url;
 
 use crate::{tabs, Shell};
 
-/// The weekly release, and every version as soon as it is out (the release `next` has nothing but
-/// the update.json of the newest one).
+/// The weekly release, and every version as soon as it is out (the release `next` always has the files
+/// of the newest one: scripts/releases.mjs).
 const WEEKLY: &str = "https://github.com/cubosaur/bento/releases/latest/download/update.json";
 const EVERY: &str = "https://github.com/cubosaur/bento/releases/download/next/update.json";
 /// The versions of Bento, for a person.

@@ -34,9 +34,9 @@ InstProgressFlags smooth
 !define MUI_WELCOMEFINISHPAGE_BITMAP "${BENTO_ART}\side-dark.bmp"
 ; Remove has Bento's icon too (until 1.65 the one of NSIS).
 !define MUI_UNICON "${__FILEDIR__}\..\icons\icon.ico"
-; The size of the pictures as they are drawn (art/make.ps1: three times 164 x 314 and 150 x 57).
+; The size of the pictures as they are drawn (art/make.ps1: three times 164 x 364 and 150 x 57).
 !define BENTO_SIDE_W 492
-!define BENTO_SIDE_H 942
+!define BENTO_SIDE_H 1092
 !define BENTO_HEAD_W 450
 !define BENTO_HEAD_H 171
 
@@ -176,7 +176,8 @@ Var bento.Head.Y      ; where that title stands when a line is under it
 !macroend
 
 ; ---------- where the look gets in ----------
-!define MUI_CUSTOMFUNCTION_GUIINIT BentoLook
+; (BentoStart, in earlier.nsh, looks for an earlier Bento and calls BentoLook.)
+!define MUI_CUSTOMFUNCTION_GUIINIT BentoStart
 !define MUI_CUSTOMFUNCTION_UNGUIINIT un.BentoLook
 
 ; Each page of the Modern UI calls this with SHOW when its controls are there: our look follows.
@@ -202,8 +203,11 @@ Var bento.Head.Y      ; where that title stands when a line is under it
 
 !macro BENTO_FUNCTIONS un
 
-; A picture for a control, made as large as the control with a soft resize (the pictures are
-; drawn three times as large as at 100%). $R1 the control, $R2 the file, $R3 x $R4 its size.
+; A picture for a control, made as wide as the control with a soft resize (the pictures are
+; drawn three times as large as at 100%). The shape of a control is not the same at each scaling
+; of Windows, and the picture keeps its own: it stands in the middle of the height, what is too
+; high is cut off at the top and the bottom, and what is left free gets the colour of its corner.
+; $R1 the control, $R2 the file, $R3 x $R4 its size.
 Function ${un}BentoPicture
   !insertmacro BentoSave
   System::Call '*(i, i, i, i) p .r5'
@@ -220,10 +224,16 @@ Function ${un}BentoPicture
       System::Call 'gdi32::CreateCompatibleBitmap(p r3, i r6, i r7) p .r8'
       System::Call 'gdi32::SelectObject(p r4, p r2) p .r9'
       System::Call 'gdi32::SelectObject(p r5, p r8) p .r0'
+      System::Call 'gdi32::StretchBlt(p r5, i 0, i 0, i r6, i r7, p r4, i 0, i 0, i 1, i 1, i 0x00CC0020)'
+      ; $R5: the height of the picture, $R6: where it starts
+      IntOp $R5 $6 * $R4
+      IntOp $R5 $R5 / $R3
+      IntOp $R6 $7 - $R5
+      IntOp $R6 $R6 / 2
       ; HALFTONE: the soft resize
       System::Call 'gdi32::SetStretchBltMode(p r5, i 4)'
       System::Call 'gdi32::SetBrushOrgEx(p r5, i 0, i 0, p 0)'
-      System::Call 'gdi32::StretchBlt(p r5, i 0, i 0, i r6, i r7, p r4, i 0, i 0, i $R3, i $R4, i 0x00CC0020)'
+      System::Call 'gdi32::StretchBlt(p r5, i 0, i $R6, i r6, i $R5, p r4, i 0, i 0, i $R3, i $R4, i 0x00CC0020)'
       System::Call 'gdi32::SelectObject(p r4, p r9)'
       System::Call 'gdi32::SelectObject(p r5, p r0)'
       System::Call 'gdi32::DeleteDC(p r4)'
@@ -382,7 +392,7 @@ Function ${un}BentoLook
   CreateFont $bento.Head.Font "Segoe UI Semibold" 10 600
   SendMessage $mui.Header.Text ${WM_SETFONT} $bento.Head.Font 0
   CreateFont $bento.Title.Font "Segoe UI Semibold" 15 600
-  ; (The name of the maker over the buttons is not shown: the first page has it.)
+  ; (The name of the maker over the buttons is not shown.)
   !insertmacro BentoLine $mui.Line.Standard
   !insertmacro BentoLine $mui.Line.FullWindow
   ; (1036: the line under the head; the Modern UI has no name for it)

@@ -274,4 +274,6 @@ if (desktop) {
   window.addEventListener('hq-close', (e) => void leave((e as CustomEvent<string>).detail === 'one' ? 'one' : 'all'));
   // The window goes into the tray and the page lives on: save now what waited for a pause.
   window.addEventListener('hq-flush', () => void saveAll());
+  // The box of the installer was ticked, but Windows does not take the question (taskbar.rs).
+  window.addEventListener('hq-no-taskbar', () => toast('Windows did not add Bento to the taskbar. Right-click its icon there to pin it.', false, { ms: 15000 }));
 }

@@ -38,23 +38,23 @@ function Mix([string]$a, [string]$b, [double]$t) {
   return [System.Drawing.Color]::FromArgb([int]($ca.R + ($cb.R - $ca.R) * $t), [int]($ca.G + ($cb.G - $ca.G) * $t), [int]($ca.B + ($cb.B - $ca.B) * $t))
 }
 
-# The side of the first and the last page: the dots of Bento's canvas (they fade toward the
-# bottom), the tick, the name.
-function Save-Side([string]$file, [string]$bg, [string]$dot, [string]$ink, [string]$word, [string]$small) {
-  $c = New-Canvas 164 314 $bg; $g = $c.g
-  for ($y = 7; $y -lt 314; $y += 14) {
-    $t = [Math]::Max(0, [Math]::Min(1, ($y / 314 - 0.35) / 0.6))
+# The side of the first and the last page: the dots of Bento's canvas over all of it, fading out
+# at the bottom, and the tick with the name in the middle. Its ground is the ground of the window
+# (BENTO_D_Bg, BENTO_L_Bg in look.nsh), so the picture has no edge. It is as high as its place at
+# 125% and more; at 100% the place is lower, and 26 are cut off at the top and the bottom.
+function Save-Side([string]$file, [string]$bg, [string]$dot, [string]$ink, [string]$word) {
+  $c = New-Canvas 164 364 $bg; $g = $c.g
+  for ($y = 7; $y -lt 364; $y += 14) {
+    # (0.0 and 1.0: with 0 and 1 PowerShell rounds to whole numbers, and nothing fades)
+    $t = [Math]::Max(0.0, [Math]::Min(1.0, ($y / 364 - 0.68) / 0.3))
     $brush = [System.Drawing.SolidBrush]::new((Mix $dot $bg $t))
     for ($x = 5; $x -lt 164; $x += 14) { $g.FillEllipse($brush, [float](($x - 1.1) * $S), [float](($y - 1.1) * $S), [float](2.2 * $S), [float](2.2 * $S)) }
     $brush.Dispose()
   }
-  Add-Tick $g 18 64 2 5.5 $ink
+  Add-Tick $g 18 106 2 5.5 $ink
   $mid = [System.Drawing.StringFormat]::new(); $mid.Alignment = 'Center'; $mid.LineAlignment = 'Center'
   $font = [System.Drawing.Font]::new('Segoe UI Semibold', [float](22 * $S), [System.Drawing.FontStyle]::Regular, [System.Drawing.GraphicsUnit]::Pixel)
-  $g.DrawString('Bento', $font, [System.Drawing.SolidBrush]::new([System.Drawing.ColorTranslator]::FromHtml($word)), [float](82 * $S), [float](182 * $S), $mid)
-  $tiny = [System.Drawing.Font]::new('Segoe UI', [float](10 * $S), [System.Drawing.FontStyle]::Regular, [System.Drawing.GraphicsUnit]::Pixel)
-  $spaced = ('ANGELO TSIFLAS'.ToCharArray() -join [char]0x2009)
-  $g.DrawString($spaced, $tiny, [System.Drawing.SolidBrush]::new([System.Drawing.ColorTranslator]::FromHtml($small)), [float](82 * $S), [float](287 * $S), $mid)
+  $g.DrawString('Bento', $font, [System.Drawing.SolidBrush]::new([System.Drawing.ColorTranslator]::FromHtml($word)), [float](82 * $S), [float](224 * $S), $mid)
   $g.Dispose(); $c.bmp.Save((Join-Path $here $file), [System.Drawing.Imaging.ImageFormat]::Bmp); $c.bmp.Dispose()
 }
 
@@ -65,8 +65,8 @@ function Save-Head([string]$file, [string]$bg, [string]$ink) {
   $c.g.Dispose(); $c.bmp.Save((Join-Path $here $file), [System.Drawing.Imaging.ImageFormat]::Bmp); $c.bmp.Dispose()
 }
 
-Save-Side 'side-dark.bmp' '#1b1b1b' '#2f2f2f' '#4cc38a' '#dedede' '#6b6b6b'
-Save-Side 'side-light.bmp' '#f0eee6' '#d9d6cb' '#2e8c5f' '#141413' '#8a887f'
+Save-Side 'side-dark.bmp' '#1c1c1c' '#2f2f2f' '#4cc38a' '#dedede'
+Save-Side 'side-light.bmp' '#faf9f5' '#d9d6cb' '#2e8c5f' '#141413'
 Save-Head 'head-dark.bmp' '#222222' '#4cc38a'
 Save-Head 'head-light.bmp' '#ffffff' '#2e8c5f'
 Get-ChildItem $here -Filter *.bmp | ForEach-Object { '{0}  {1:N0} bytes' -f $_.Name, $_.Length }

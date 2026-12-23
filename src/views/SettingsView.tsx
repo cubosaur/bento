@@ -6,7 +6,7 @@ import { Choice, OptionRow, SwitchRow } from '../components/SettingsKit';
 import { api } from '../lib/api';
 import { email, TOUCH_DEVICE } from '../lib/app';
 import { hosting, isOnPc } from '../lib/hosting';
-import { GITHUB, REPORT, WINDOWS_APP } from '../lib/links';
+import { GITHUB, LICENCE, REPORT, WINDOWS_APP } from '../lib/links';
 import { HostingSettings } from './HostingSettings';
 import { desktop, desktopPrefs, dismissDesktopPrompt, onWindows, setDesktopPref, type DesktopPrefs } from '../lib/desktop';
 import { contrastPref, motionPref, setContrast, setMotion, setTextSize, setTheme, textSize, themePref, type ContrastPref, type MotionPref, type TextSize, type ThemePref } from '../lib/look';
@@ -375,7 +375,9 @@ export function SettingsView({ mobile, onWhatsNew }: { mobile: boolean; onWhatsN
                 <span className="set-text">
                   <b>Licence</b>
                 </span>
-                <span className="dim">MIT</span>
+                <a className="set-link" href={LICENCE} target="_blank" rel="noreferrer">
+                  MIT
+                </a>
               </div>
               <div className="set-row">
                 <span className="set-text">
