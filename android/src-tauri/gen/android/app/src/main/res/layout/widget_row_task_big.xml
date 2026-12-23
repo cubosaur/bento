@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="32dp" android:gravity="center_vertical" android:orientation="horizontal">
+    <FrameLayout android:id="@+id/task_tick" android:layout_width="29dp" android:layout_height="match_parent">
+        <ImageView android:id="@+id/task_ring" android:layout_width="18dp" android:layout_height="18dp" android:layout_gravity="center_vertical|start" android:src="@drawable/widget_ring" android:importantForAccessibility="no"/>
+        <ImageView android:id="@+id/task_disc" android:layout_width="18dp" android:layout_height="18dp" android:layout_gravity="center_vertical|start" android:src="@drawable/widget_disc" android:visibility="gone" android:importantForAccessibility="no"/>
+        <ImageView android:id="@+id/task_check" android:layout_width="18dp" android:layout_height="18dp" android:layout_gravity="center_vertical|start" android:src="@drawable/widget_check" android:visibility="gone" android:importantForAccessibility="no"/>
+    </FrameLayout>
+    <TextView android:id="@+id/task_text" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:ellipsize="end" android:singleLine="true" android:textColor="@color/w_text" android:textSize="14sp"/>
+</LinearLayout>

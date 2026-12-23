@@ -1,0 +1,6 @@
+{
+  "identifier": "local",
+  "description": "The local page (loading, Cannot connect, which server): Try again and the address.",
+  "windows": ["*"],
+  "permissions": ["allow-shell-retry", "allow-server-use", "allow-server-scan"]
+}

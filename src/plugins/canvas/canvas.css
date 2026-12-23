@@ -1,0 +1,1128 @@
+/* Canvas: the page of the canvases, a canvas, its bars and the tray (in the look of
+   Bento). It loads with the page of the plugin; what stands in the head of
+   the page is in styles/app.css. Colours are the variables of app.css only. */
+
+/* ------------------------------------------------------------ the page of the canvases */
+
+.cv-find {
+  position: relative;
+  flex: 0 1 260px;
+  min-width: 150px;
+  display: flex;
+  align-items: center;
+}
+.cv-find > svg {
+  position: absolute;
+  left: 9px;
+  color: var(--text-dim);
+  pointer-events: none;
+}
+.cv-find .field {
+  height: 30px;
+  padding: 0 30px;
+}
+.cv-find .icon-btn {
+  position: absolute;
+  right: 3px;
+  width: 24px;
+  height: 24px;
+}
+.cv-section {
+  border-radius: 14px;
+}
+.cv-section + .cv-section {
+  margin-top: 6px;
+}
+.cv-section > .cv-grid:first-child {
+  margin-top: 10px;
+}
+.cv-section.over {
+  background: rgb(var(--accent-rgb) / 0.07);
+  box-shadow: 0 0 0 8px rgb(var(--accent-rgb) / 0.07);
+}
+.cv-group-h {
+  width: fit-content;
+  max-width: 100%;
+  cursor: text;
+}
+.month-h .cv-name-field {
+  max-width: 320px;
+}
+.cv-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  gap: 16px;
+}
+.cv-low {
+  grid-column: 1 / -1;
+  width: 100%;
+  min-height: 38px;
+  border-radius: 12px;
+  font-size: 12.5px;
+}
+/* The name of a new canvas or group, where its dashed card was. */
+.cv-new {
+  flex: 1;
+  min-height: 64px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 18px;
+  border-radius: 14px;
+  color: var(--text-dim);
+}
+.cv-new.low {
+  min-height: 42px;
+  padding: 0 12px;
+  border-radius: 12px;
+}
+.cv-new .name-field {
+  max-width: 420px;
+}
+.cv-grid > .cv-new {
+  grid-column: 1 / -1;
+}
+
+.cv-card {
+  position: relative;
+  min-width: 0;
+  border-radius: 14px;
+  overflow: hidden;
+  cursor: pointer;
+  text-align: left;
+  outline: none;
+  box-shadow: var(--shadow-control);
+  /* Cards that are scrolled away are not drawn. */
+  content-visibility: auto;
+  contain-intrinsic-size: auto 222px;
+}
+.cv-card:focus-visible {
+  box-shadow: 0 0 0 2px var(--accent);
+}
+.cv-card.picked {
+  border-color: rgb(var(--accent-rgb) / 0.75);
+  box-shadow: 0 0 0 1px rgb(var(--accent-rgb) / 0.5);
+}
+.cv-card.picked::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: rgb(var(--accent-rgb) / 0.13);
+  pointer-events: none;
+}
+.cv-card.lifted {
+  opacity: 0.4;
+}
+.cv-cover {
+  position: relative;
+  height: 160px;
+  overflow: hidden;
+  background: var(--canvas);
+  border-bottom: 1px solid var(--border-2);
+  pointer-events: none;
+}
+.cv-cover.shut {
+  display: grid;
+  place-items: center;
+  color: var(--text-dim);
+}
+.cv-cover-world {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform-origin: 0 0;
+}
+.cv-cover .el * {
+  pointer-events: none !important;
+}
+.cv-foot {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  padding: 9px 14px 10px;
+}
+/* The mark of a card in the colour of its tag: a short round bar (1.83). */
+.cv-card.tagged .cv-foot {
+  padding-left: 24px;
+}
+.cv-card.tagged .cv-foot::before {
+  content: '';
+  position: absolute;
+  left: 12px;
+  top: 12px;
+  bottom: 12px;
+  width: 3px;
+  border-radius: 2px;
+  background: var(--c);
+}
+.cv-foot-name {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 22px;
+}
+.cv-foot-name b {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 600;
+}
+.cv-foot-name b.dim {
+  font-weight: 400;
+}
+.cv-foot-more {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 12px;
+  color: var(--text-dim);
+}
+.cv-foot-more > span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.cv-foot-more > time {
+  flex: none;
+  font-variant-numeric: tabular-nums;
+}
+.cv-drag {
+  position: fixed;
+  z-index: 90;
+  max-width: 220px;
+  padding: 6px 12px;
+  border-radius: 8px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.is-mobile .cv-grid {
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 10px;
+}
+.is-mobile .cv-cover {
+  height: 112px;
+}
+.is-mobile .cv-find {
+  flex: 1 1 100%;
+}
+.is-mobile .cv-find .field {
+  height: 36px;
+}
+:root[data-motion] .cv-card {
+  animation: m-item 0.6s var(--m-spring) backwards;
+  animation-delay: calc(var(--i, 0) * var(--m-stagger, 24ms));
+  transition:
+    translate 0.45s var(--m-spring),
+    box-shadow 0.25s ease,
+    border-color 0.2s ease;
+}
+@media (hover: hover) {
+  .cv-card:hover {
+    border-color: var(--g55);
+  }
+  :root[data-motion] .cv-card:hover {
+    translate: 0 -3px;
+    box-shadow: 0 10px 26px rgb(0 0 0 / calc(0.35 * var(--sk)));
+  }
+}
+
+/* The locked page of one canvas: made-up cards behind the panel. */
+.cv-veil {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 40px;
+  padding: 50px 8%;
+  filter: blur(9px);
+  opacity: 0.5;
+  pointer-events: none;
+}
+.cv-veil i {
+  border-radius: 14px;
+  background: var(--g33);
+}
+.cv-veil i:nth-child(3n + 1) {
+  scale: 0.8 0.6;
+}
+.cv-veil i:nth-child(3n + 2) {
+  scale: 0.9 0.75;
+}
+.cv-veil i:nth-child(4n) {
+  background: var(--g44);
+  rotate: -4deg;
+}
+
+/* ------------------------------------------------------------ a canvas */
+
+.cv {
+  flex: 1;
+  min-height: 0;
+  position: relative;
+  border-top: 1px solid var(--border-2);
+}
+.is-mobile .cv,
+.page-alone .cv {
+  border-top: 0;
+}
+.has-bar .main:has(> .cv) {
+  padding: 0;
+}
+.page-line:has(+ .cv) {
+  margin-bottom: 8px;
+}
+.cv-root {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: var(--canvas);
+  touch-action: none;
+  outline: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+.cv-root.panning,
+.cv-root.panning * {
+  cursor: grabbing !important;
+}
+.cv-root.rotating,
+.cv-root.rotating * {
+  /* In the direction of the corner (cursors.ts, set by Viewport.tsx). */
+  cursor: var(--rotate-cursor) !important;
+}
+.cv-root.tool-hand {
+  cursor: grab;
+}
+.cv-root.tool-create {
+  cursor: crosshair;
+}
+/* The eraser: a ring as large as its reach (ERASER_RADIUS, editor.ts). */
+.cv-root.tool-eraser {
+  cursor:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 20 20'%3E%3Ccircle cx='10' cy='10' r='7' fill='rgba(255,255,255,0.12)' stroke='%23000' stroke-opacity='0.6' stroke-width='3'/%3E%3Ccircle cx='10' cy='10' r='7' fill='none' stroke='%23fff' stroke-width='1.5'/%3E%3C/svg%3E")
+      10 10,
+    crosshair;
+}
+.cv-root :is(.cv-bar, .cv-opts, .cv-ctx, .cv-tray, .cv-tray-small, .cv-crop, .cv-unfull) {
+  cursor: default;
+}
+/* The dots or the grid: a layer of its own that a pan only moves (Viewport.tsx). */
+.cv-bg {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  will-change: transform;
+}
+.cv-root .world,
+.cv-root .world-zoom {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform-origin: 0 0;
+}
+/* .world is a layer of its own that a pan only moves (nothing is drawn again); .world-zoom in it
+   scales. While the zoom changes, and 250 ms after it, it is no layer: the browser draws the view
+   at the exact zoom, sharp. */
+.cv-root .world {
+  will-change: transform;
+}
+.cv-root .world.zooming {
+  will-change: auto;
+}
+/* Under all things (usePlate): it lets the browser draw them as one layer. A colour the eye does
+   not see, but one that the browser paints. */
+.cv-root .world-plate {
+  position: absolute;
+  background: rgb(0 0 0 / 0.004);
+  pointer-events: none;
+}
+
+/* ---------- the things on it (also on a card: .cv-scene) ---------- */
+
+:is(.cv-root, .cv-scene) .el {
+  position: absolute;
+}
+:is(.cv-root, .cv-scene) .el-image {
+  overflow: hidden;
+}
+:is(.cv-root, .cv-scene) .el-image img {
+  position: absolute;
+  display: block;
+  max-width: none;
+  -webkit-user-drag: none;
+  pointer-events: none;
+}
+:is(.cv-root, .cv-scene) .el-image .missing {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-dim);
+  border: 1px dashed var(--g55);
+  font-size: 14px;
+}
+:is(.cv-root, .cv-scene) .el-text {
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+  line-height: 1.25;
+}
+/* A sticky note is paper with a folded corner, the same on both looks. --s: its size (1 for 200). */
+:is(.cv-root, .cv-scene) .sticky-shadow {
+  position: absolute;
+  inset: 0;
+  box-shadow:
+    0 calc(var(--s, 1) * 1px) calc(var(--s, 1) * 1.5px) rgb(0 0 0 / calc(0.3 * var(--sk))),
+    0 calc(var(--s, 1) * 8px) calc(var(--s, 1) * 9px) rgb(0 0 0 / calc(0.26 * var(--sk)));
+}
+:is(.cv-root, .cv-scene) .sticky-paper {
+  position: absolute;
+  inset: 0;
+}
+:is(.cv-root, .cv-scene) .sticky-fold {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+}
+:is(.cv-root, .cv-scene) .sticky-text {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+  overflow: hidden;
+}
+.sticky-text > span {
+  max-width: 100%;
+}
+.cv-root .sticky-edit {
+  position: absolute;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+}
+.cv-root [data-editor] {
+  user-select: text;
+  -webkit-user-select: text;
+}
+:is(.cv-root, .cv-scene) .el-frame {
+  border: 1px solid var(--cv-frame-line);
+  border-radius: 14px;
+  background: var(--cv-frame);
+  pointer-events: none;
+  transition: box-shadow 0.15s ease;
+}
+/* What is dragged goes into this frame when it is let go here. */
+.cv-root .el-frame.hot {
+  box-shadow:
+    0 0 0 calc(1.5px / var(--zs, 1)) rgb(var(--accent-rgb) / 0.75),
+    0 0 calc(18px / var(--zs, 1)) rgb(var(--accent-rgb) / 0.18);
+}
+:is(.cv-root, .cv-scene) .el-frame-label {
+  position: absolute;
+  font-weight: 600;
+  white-space: nowrap;
+  transform-origin: 0 100%;
+  cursor: default;
+}
+:is(.cv-root, .cv-scene) .el > svg {
+  position: absolute;
+  inset: 0;
+  overflow: visible;
+}
+/* A web address: a card with its name, and an icon that opens it. */
+:is(.cv-root, .cv-scene) .el-link {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0 14px 0 6px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--panel);
+  box-shadow: var(--shadow-control);
+  font-size: 13px;
+}
+:is(.cv-root, .cv-scene) .el-link-open {
+  flex: none;
+  width: 38px;
+  height: 38px;
+  display: grid;
+  place-items: center;
+  border-radius: 8px;
+  color: var(--accent);
+}
+.cv-root .el-link-open:hover {
+  background: var(--g2c);
+}
+:is(.cv-root, .cv-scene) .el-link-words {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  line-height: 1.3;
+}
+:is(.cv-root, .cv-scene) .el-link-words > * {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+:is(.cv-root, .cv-scene) .el-link b {
+  font-weight: 600;
+}
+:is(.cv-root, .cv-scene) .el-link small {
+  color: var(--text-dim);
+  font-size: 11.5px;
+}
+/* A line or a shape that the eraser touched: it goes when the eraser is let go. */
+.cv-root .el.erasing {
+  scale: 0.97;
+  opacity: 0.25;
+  transition:
+    opacity 0.1s ease,
+    scale 0.3s var(--m-spring, ease);
+}
+.cv-root .ghost {
+  position: absolute;
+  border: 1px dashed var(--accent);
+  background: rgb(var(--accent-rgb) / 0.08);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+.cv-root .ghost img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  opacity: 0.5;
+}
+.cv-root .drop-hint {
+  position: absolute;
+  inset: 12px;
+  z-index: 20;
+  display: grid;
+  place-items: center;
+  border: 2px dashed var(--accent);
+  border-radius: 14px;
+  background: rgb(var(--accent-rgb) / 0.06);
+  color: var(--accent-text);
+  font-size: 15px;
+  pointer-events: none;
+}
+
+/* ---------- over it, in px of the screen ---------- */
+
+.cv-root .overlay {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  will-change: transform;
+}
+.cv-root .sel-outline {
+  position: absolute;
+  border: 1px solid var(--accent);
+  border-radius: 2px;
+}
+.cv-root .sel-box {
+  position: absolute;
+  border: 1.5px solid var(--accent);
+  border-radius: 3px;
+  box-shadow:
+    0 0 0 1px rgb(0 0 0 / calc(0.28 * var(--sk))),
+    inset 0 0 0 1px rgb(0 0 0 / calc(0.12 * var(--sk)));
+}
+.cv-root .pin-target {
+  position: absolute;
+  border: 2px solid var(--accent);
+  border-radius: 4px;
+  background: rgb(var(--accent-rgb) / 0.08);
+}
+.cv-root .marquee {
+  position: absolute;
+  border: 1px solid rgb(var(--accent-rgb) / 0.85);
+  border-radius: 3px;
+  background: rgb(var(--accent-rgb) / 0.1);
+}
+.cv-root :is(.handle, .arrow-end) {
+  position: absolute;
+  z-index: 3;
+  width: 11px;
+  height: 11px;
+  margin: -5.5px 0 0 -5.5px;
+  border: 1.5px solid var(--accent);
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.5);
+  pointer-events: auto;
+  touch-action: none;
+}
+.cv-root .arrow-end {
+  width: 12px;
+  height: 12px;
+  margin: -6px 0 0 -6px;
+  border-width: 2px;
+  cursor: move;
+}
+.cv-root .arrow-end.locked {
+  pointer-events: none;
+  background: var(--accent);
+}
+/* A little more room to grab than what shows (not into the places that turn it). */
+.cv-root :is(.handle, .arrow-end)::before {
+  content: '';
+  position: absolute;
+  inset: -4px;
+  border-radius: inherit;
+}
+.cv-root .handle.side {
+  border-radius: 3px;
+}
+.cv-root .handle.side.ns {
+  width: 18px;
+  height: 6px;
+  margin: -3px 0 0 -9px;
+}
+.cv-root .handle.side.ew {
+  width: 6px;
+  height: 18px;
+  margin: -9px 0 0 -3px;
+}
+.cv-root .rotate-zone {
+  position: absolute;
+  width: 20px;
+  height: 20px;
+  pointer-events: auto;
+}
+.cv-root .rotate-tag {
+  position: absolute;
+  padding: 2px 6px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--panel);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.cv-crop {
+  position: absolute;
+  z-index: 12;
+  display: flex;
+  gap: 8px;
+  padding: 7px;
+  pointer-events: auto;
+}
+/* A finger needs more room at a handle, and the places that turn a thing stand off its corners. */
+@media (pointer: coarse) {
+  .cv-root :is(.handle, .arrow-end)::before {
+    inset: -14px;
+  }
+  .cv-root .handle.corner {
+    width: 14px;
+    height: 14px;
+    margin: -7px 0 0 -7px;
+  }
+  .cv-root .handle.side::before {
+    inset: -12px;
+  }
+  .cv-root .rotate-zone {
+    scale: 1.7;
+  }
+}
+
+/* ------------------------------------------------------------ the bars */
+
+.cv-tools {
+  position: absolute;
+  z-index: 10;
+  left: 16px;
+  bottom: 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  pointer-events: none;
+}
+.cv-tools > * {
+  pointer-events: auto;
+}
+.cv-bar {
+  height: 48px;
+  padding: 0 6px;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+.cv-bar .icon-btn {
+  flex: none;
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+}
+.cv-line {
+  flex: none;
+  align-self: center;
+  width: 0;
+  height: 22px;
+  margin: 0 5px;
+  border-left: 1px solid var(--border);
+}
+.cv-opts {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 10px;
+}
+.cv-w {
+  flex: none;
+  min-width: 32px;
+  height: 28px;
+  padding: 0 4px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--gd6);
+  cursor: pointer;
+}
+.cv-w:hover {
+  background: var(--g2c);
+}
+.cv-w.active {
+  background: var(--accent-bg);
+  color: var(--accent-text);
+}
+.cv-font {
+  font-size: 15px;
+}
+.cv-zoom {
+  position: absolute;
+  z-index: 10;
+  right: 16px;
+  bottom: 16px;
+}
+.cv-pct {
+  width: 52px;
+  height: 36px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  cursor: pointer;
+  font-variant-numeric: tabular-nums;
+}
+.cv-pct:hover {
+  background: var(--g2c);
+}
+.cv-ctx {
+  position: absolute;
+  z-index: 12;
+  min-height: 40px;
+  padding: 0 4px;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  white-space: nowrap;
+  pointer-events: auto;
+}
+.cv-ctx .icon-btn {
+  flex: none;
+  width: 30px;
+  height: 30px;
+}
+.color-dot.small {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin: 0 2px;
+}
+.cv-word {
+  padding: 0 8px;
+  color: var(--text-dim);
+}
+/* In a narrow window of a PC the two bars would meet: first the zoom gives up its number, then
+   it stands over the tools (and over their options). */
+@container (max-width: 870px) {
+  .cv-pct {
+    display: none;
+  }
+}
+@container (max-width: 800px) {
+  .cv-zoom {
+    bottom: 72px;
+  }
+  .cv-root:has(.cv-opts) .cv-zoom {
+    bottom: 124px;
+  }
+  .cv-tools:not(.phone) .cv-opts {
+    max-width: calc(100cqw - 32px);
+    overflow-x: auto;
+  }
+}
+.cv {
+  container-type: inline-size;
+}
+
+/* A phone: one bar along the bottom, in the middle; what is picked takes its place. */
+.cv-tools.phone {
+  left: 8px;
+  right: 8px;
+  bottom: 8px;
+  align-items: center;
+}
+.cv-tools.phone > * {
+  max-width: 100%;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.cv-tools.phone > *::-webkit-scrollbar {
+  display: none;
+}
+.cv-tools.phone .cv-bar {
+  height: 50px;
+  padding: 0 5px;
+}
+.cv-tools.phone .cv-bar .icon-btn {
+  width: 40px;
+  height: 40px;
+}
+.cv-tools.phone .color-dot {
+  position: relative;
+  flex: none;
+  width: 26px;
+  height: 26px;
+}
+/* (A finger has the whole height of the bar for a colour.) */
+.cv-tools.phone .color-dot::after {
+  content: '';
+  position: absolute;
+  inset: -10px -3px;
+}
+.cv-tools.phone .color-dot.small {
+  margin: 0 4px;
+}
+.cv-tools.phone .cv-w {
+  min-width: 38px;
+  height: 38px;
+}
+/* The colours and the three widths fit a phone of 375 px. */
+.cv-tools.phone .cv-opts {
+  min-height: 48px;
+  gap: 5px;
+  padding: 0 8px;
+}
+.cv-tools.phone .cv-opts .color-dot {
+  width: 24px;
+  height: 24px;
+}
+.cv-tools.phone .cv-opts .cv-w {
+  min-width: 31px;
+}
+.cv-tools.phone .cv-opts .cv-line {
+  margin: 0 1px;
+}
+.cv-unfull {
+  position: absolute;
+  z-index: 10;
+  right: 8px;
+  top: calc(8px + env(safe-area-inset-top, 0px));
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+}
+
+/* ------------------------------------------------------------ the tray */
+
+.cv-tray {
+  position: absolute;
+  z-index: 9;
+  right: 16px;
+  top: 16px;
+  width: 140px;
+  max-height: calc(100% - 96px);
+  padding: 8px 10px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.cv-tray header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.cv-tray-h {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--gbd);
+}
+.cv-tray header .icon-btn {
+  width: 24px;
+  height: 24px;
+  margin-right: -4px;
+}
+.cv-tray-list {
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  overflow-y: auto;
+  scrollbar-width: none;
+  /* Room for a thing that grows under the pointer. */
+  margin: -4px;
+  padding: 4px;
+}
+.cv-tray p {
+  padding: 14px 0 16px;
+  text-align: center;
+  color: var(--text-dim);
+}
+.cv-tray-it {
+  flex: none;
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  text-align: left;
+  font-size: 12px;
+  line-height: 1.35;
+  cursor: grab;
+  touch-action: pan-y;
+  -webkit-touch-callout: none;
+}
+.cv-tray-it img {
+  width: 100%;
+  max-height: 180px;
+  display: block;
+  object-fit: contain;
+  border-radius: 6px;
+  background: var(--canvas);
+  pointer-events: none;
+}
+.cv-tray-it:is(.text, .link) {
+  padding: 8px 9px;
+  border: 1px solid var(--border);
+  background: var(--panel-2);
+}
+.cv-tray-it.text span {
+  display: -webkit-box;
+  -webkit-line-clamp: 6;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+.cv-tray-it.link svg {
+  flex: none;
+  margin-top: 1px;
+  color: var(--accent);
+}
+.cv-tray-it.link span {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.cv-tray-it.link span > * {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.cv-tray-it.link b {
+  font-weight: 600;
+}
+.cv-tray-it.link small {
+  color: var(--text-dim);
+}
+:is(.cv-tray, .cv-tray-small).over {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent);
+}
+.cv-tray-small {
+  position: absolute;
+  z-index: 9;
+  right: 16px;
+  top: 16px;
+  min-width: 40px;
+  height: 40px;
+  padding: 0 11px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  color: var(--gd6);
+  cursor: pointer;
+}
+.cv-tray-small:hover {
+  background: var(--g2c);
+}
+.cv-tray-small b {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+/* A picture is on its way into it. */
+.cv-tray-wait {
+  flex: none;
+  height: 4px;
+  border-radius: 2px;
+  overflow: hidden;
+  background: var(--g33);
+}
+.cv-tray-wait::before,
+.cv-wait::before {
+  content: '';
+  display: block;
+  width: 40%;
+  height: 100%;
+  border-radius: 2px;
+  background: var(--accent);
+  animation: cv-go 1.1s ease-in-out infinite alternate;
+}
+.is-mobile :is(.cv-tray, .cv-tray-small) {
+  right: 8px;
+  top: 8px;
+}
+.is-mobile .cv-tray {
+  width: 116px;
+  max-height: calc(100% - 80px);
+}
+.is-mobile.page-alone :is(.cv-tray, .cv-tray-small) {
+  right: 56px;
+}
+/* What is on the canvas is on its way: a press waits for it. */
+.cv-wait {
+  position: absolute;
+  inset: 0;
+  z-index: 15;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  overflow: hidden;
+}
+.cv-wait::before {
+  width: 90px;
+  height: 4px;
+  animation-delay: 0.3s;
+  opacity: 0.8;
+}
+@keyframes cv-go {
+  from {
+    translate: -30% 0;
+  }
+  to {
+    translate: 180% 0;
+  }
+}
+.cv-wait::before {
+  animation-name: cv-sway;
+}
+@keyframes cv-sway {
+  from {
+    translate: -40px 0;
+  }
+  to {
+    translate: 40px 0;
+  }
+}
+
+/* ------------------------------------------------------------ the keys */
+
+.cv-keys {
+  columns: 280px;
+  column-gap: 36px;
+}
+.cv-keys section {
+  break-inside: avoid;
+  padding-bottom: 18px;
+}
+.cv-keys h4 {
+  margin: 0 0 6px;
+  font-size: 13px;
+  font-weight: 600;
+}
+.cv-keys dl {
+  margin: 0;
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: 5px 14px;
+  align-items: baseline;
+}
+.cv-keys dt {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  max-width: 170px;
+}
+.cv-keys dd {
+  margin: 0;
+  color: var(--text-dim);
+}
+.cv-keys kbd {
+  padding: 1px 6px;
+  font-size: 11px;
+}
+
+/* ------------------------------------------------------------ motion */
+
+:root[data-motion] .cv-ctx {
+  transform-origin: bottom center;
+  animation: m-pop 0.45s var(--m-spring) backwards;
+}
+:root[data-motion] .cv-opts {
+  transform-origin: bottom left;
+  animation: m-up 0.45s var(--m-spring) backwards;
+}
+:root[data-motion] .cv-opts > * {
+  animation: m-dot 0.4s var(--m-spring) backwards;
+  animation-delay: calc(var(--i, 0) * 16ms + 40ms);
+}
+:root[data-motion] .cv-picked {
+  animation: m-up 0.4s var(--m-spring) backwards;
+}
+:root[data-motion] .cv-root :is(.handle, .arrow-end, .rotate-tag) {
+  animation: m-boing 0.4s var(--m-spring) backwards;
+}
+:root[data-motion] .cv-root :is(.handle, .arrow-end) {
+  transition: scale 0.4s var(--m-spring);
+}
+:root[data-motion] .cv-root :is(.handle, .arrow-end):hover {
+  scale: 1.35;
+}
+:root[data-motion] :is(.cv-tray, .cv-tray-small) {
+  transform-origin: top right;
+  animation: m-pop 0.45s var(--m-spring) backwards;
+}
+:root[data-motion] .cv-tray-it {
+  animation: m-item 0.5s var(--m-spring) backwards;
+  transition: scale 0.4s var(--m-spring);
+}
+:root[data-motion] .cv-tray-it:hover {
+  scale: 1.03;
+}
+:root[data-motion] .cv-bar .icon-btn.active,
+:root[data-motion] .cv-w.active {
+  animation: m-jelly 0.6s ease-out;
+}
+:root[data-motion] .cv-root .drop-hint {
+  animation: m-pop 0.4s var(--m-spring) backwards;
+}
+:root[data-motion] .cv-crop {
+  animation: m-up 0.4s var(--m-spring) backwards;
+}

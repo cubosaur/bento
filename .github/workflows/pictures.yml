@@ -1,0 +1,27 @@
+# The pictures of the docs, from the made-up data. Only those that look different are written.
+name: Pictures
+on:
+  schedule:
+    - cron: '0 4 * * 1'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  take:
+    if: github.repository == 'cubosaur/bento'
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 24, cache: npm }
+      - run: npm ci
+      - run: npm run pictures
+      - shell: bash
+        run: |
+          git add docs/pictures
+          git diff --cached --quiet && exit 0
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'New pictures for the docs'
+          git push

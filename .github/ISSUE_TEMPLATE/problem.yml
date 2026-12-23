@@ -1,0 +1,37 @@
+name: A problem
+description: Something does not work as it should
+labels: [problem]
+body:
+  - type: markdown
+    attributes:
+      value: Everyone can read this. Leave out names, notes and pictures of your own week.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happens, and what should happen?
+    validations: { required: true }
+  - type: textarea
+    id: how
+    attributes:
+      label: How do you get there?
+      placeholder: |
+        1. Open Calendar
+        2. …
+  - type: dropdown
+    id: where
+    attributes:
+      label: Where?
+      multiple: true
+      options: [Windows app, Android app, Browser]
+    validations: { required: true }
+  - type: dropdown
+    id: data
+    attributes:
+      label: Where is your data?
+      options: [On this PC, On another PC with Bento, On a server of my own]
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: Settings › About
+    validations: { required: true }

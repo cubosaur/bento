@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="25dp" android:paddingBottom="2dp">
+    <ImageView android:id="@+id/meet_bg" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitXY" android:src="@drawable/widget_row_shape" android:importantForAccessibility="no"/>
+    <ImageView android:id="@+id/meet_stripe" android:layout_width="3dp" android:layout_height="match_parent" android:layout_marginStart="4dp" android:layout_marginTop="4dp" android:layout_marginBottom="4dp" android:scaleType="fitXY" android:src="@drawable/widget_stripe" android:importantForAccessibility="no"/>
+    <ImageView android:id="@+id/meet_dash" android:layout_width="3dp" android:layout_height="match_parent" android:layout_marginStart="4dp" android:layout_marginTop="4dp" android:layout_marginBottom="4dp" android:scaleType="fitXY" android:src="@drawable/widget_stripe_dashed" android:visibility="gone" android:importantForAccessibility="no"/>
+    <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:gravity="center_vertical" android:orientation="horizontal" android:paddingStart="12dp" android:paddingEnd="7dp">
+        <TextView android:id="@+id/meet_time" android:layout_width="wrap_content" android:layout_height="wrap_content" android:fontFeatureSettings="tnum" android:singleLine="true" android:textColor="@color/w_dim" android:textSize="11.5sp"/>
+        <TextView android:id="@+id/meet_title" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginStart="7dp" android:ellipsize="end" android:singleLine="true" android:textColor="@color/w_text" android:textSize="11.5sp"/>
+        <TextView android:id="@+id/meet_extra" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="6dp" android:singleLine="true" android:textColor="@color/w_dim" android:textSize="11.5sp" android:visibility="gone"/>
+    </LinearLayout>
+</FrameLayout>

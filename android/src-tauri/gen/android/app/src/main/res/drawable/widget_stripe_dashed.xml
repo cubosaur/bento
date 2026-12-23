@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Ignore: the mark as three dots (1.83; until then a dashed stripe). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="3dp" android:height="15dp" android:viewportWidth="3" android:viewportHeight="15">
+    <path android:fillColor="#FFFFFFFF" android:pathData="M0,0h3v3h-3zM0,6h3v3h-3zM0,12h3v3h-3z"/>
+</vector>

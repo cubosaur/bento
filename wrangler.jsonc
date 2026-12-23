@@ -1,0 +1,44 @@
+// Cloudflare Worker for Bento. This file has no server of its own: it runs Bento on this PC (npm run
+// dev, npm run demo). The values of a server go into a copy of it, private/wrangler.jsonc, which is
+// never public (its paths then start with ../); scripts/cloud.mjs takes that one when it is there.
+//
+// dist/ (npm run build) is served as static assets, and every request runs worker/index.ts
+// first: it lets nobody in without a valid sign-in. Items and week pages live in the D1
+// database below, media in R2.
+// The whole hostname sits behind Cloudflare Access (an app "Bento" with one policy: who may sign in).
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "bento",
+  "main": "worker/index.ts",
+  "compatibility_date": "2026-09-01",
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application",
+    // Also the page itself: a hostname that Access does not cover shows nothing (worker/index.ts).
+    "run_worker_first": true
+  },
+  // The one address Bento answers on (in the private copy):
+  // "routes": [{ "pattern": "bento.example.com", "custom_domain": true }],
+  // Schema changes are migrations/*.sql, applied by hand: npm run db:migrate
+  "d1_databases": [{ "binding": "DB", "database_name": "bento", "migrations_dir": "migrations" }],
+  "r2_buckets": [
+    // The pictures of the weekly notes and of Canvas.
+    { "binding": "MEDIA", "bucket_name": "bento-media" },
+    // Nightly JSON snapshots of the database (worker/index.ts, scheduled), the 30 newest kept.
+    { "binding": "BACKUPS", "bucket_name": "bento-backups" }
+  ],
+  // Nightly backup at 03:00 UTC; Fitness reads Garmin every hour (FITNESS_CRON in worker/index.ts).
+  "triggers": { "crons": ["0 3 * * *", "17 * * * *"] },
+  // Only reachable on the custom domains, which Cloudflare Access protects.
+  "workers_dev": false,
+  "preview_urls": false,
+  "vars": {
+    // The Access application's team domain and AUD tag: public identifiers, not keys.
+    // The Worker refuses every request without a valid Access token for exactly
+    // this application (worker/access.ts), and for any email not listed here. Without them it refuses everyone.
+    "ACCESS_TEAM_DOMAIN": "",
+    "ACCESS_AUD": "",
+    "ACCESS_ALLOWED_EMAILS": ""
+  }
+}

@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: The guide
+    url: https://github.com/cubosaur/bento/blob/main/docs/README.md
+    about: How things work, and where your data is.
+  - name: A security problem
+    url: https://github.com/cubosaur/bento/security/advisories/new
+    about: Only the maintainer sees it.

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@android:id/background" android:layout_width="match_parent" android:layout_height="match_parent" android:background="@drawable/widget_bg" android:clipToOutline="true" android:orientation="vertical" android:paddingHorizontal="14dp" android:paddingVertical="12dp">
+    <include layout="@layout/widget_head"/>
+    <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:layout_marginTop="6dp" android:orientation="vertical">
+        <LinearLayout android:layout_width="match_parent" android:layout_height="32dp" android:gravity="center_vertical" android:orientation="horizontal">
+            <ImageView android:layout_width="18dp" android:layout_height="18dp" android:src="@drawable/widget_ring" android:tint="#FFF29D49" android:importantForAccessibility="no"/>
+            <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginStart="11dp" android:ellipsize="end" android:singleLine="true" android:text="Book the train" android:textColor="#FFDEDEDE" android:textSize="14sp"/>
+        </LinearLayout>
+        <LinearLayout android:layout_width="match_parent" android:layout_height="32dp" android:gravity="center_vertical" android:orientation="horizontal">
+            <ImageView android:layout_width="18dp" android:layout_height="18dp" android:src="@drawable/widget_ring" android:tint="#FF5B9DFF" android:importantForAccessibility="no"/>
+            <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginStart="11dp" android:ellipsize="end" android:singleLine="true" android:text="Send the invoice" android:textColor="#FFDEDEDE" android:textSize="14sp"/>
+        </LinearLayout>
+        <LinearLayout android:layout_width="match_parent" android:layout_height="32dp" android:gravity="center_vertical" android:orientation="horizontal">
+            <ImageView android:layout_width="18dp" android:layout_height="18dp" android:src="@drawable/widget_ring" android:tint="#FFF29D49" android:importantForAccessibility="no"/>
+            <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginStart="11dp" android:ellipsize="end" android:singleLine="true" android:text="Call the dentist" android:textColor="#FFDEDEDE" android:textSize="14sp"/>
+        </LinearLayout>
+        <TextView android:layout_width="match_parent" android:layout_height="24dp" android:gravity="center_vertical" android:paddingStart="29dp" android:text="1 done" android:textColor="@color/w_dim" android:textSize="11.5sp"/>
+    </LinearLayout>
+</LinearLayout>

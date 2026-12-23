@@ -1,0 +1,5 @@
+<resources>
+    <string name="app_name">"Bento"</string>
+    <string name="main_activity_title">"Bento"</string>
+    <string name="share_tray">Add to Bento Tray</string>
+</resources>

@@ -1,0 +1,62 @@
+[package]
+name = "bento"
+version = "0.1.0"
+description = "Bento: the week planner, as a Windows app"
+authors = ["Angelo Tsiflas"]
+edition = "2021"
+rust-version = "1.90"
+publish = false
+
+[[bin]]
+name = "bento"
+path = "src/main.rs"
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+# No "devtools": the installed app has no developer tools (F12
+# would open them). The test build (debug) still has them, as every debug build of Tauri.
+tauri = { version = "2", features = ["tray-icon"] }
+# Windows TLS (schannel): no C code to compile.
+tauri-plugin-updater = { version = "2", default-features = false, features = ["native-tls"] }
+tauri-plugin-single-instance = "2"
+# "Start with Windows": the entry of Windows that starts Bento at sign-in (tray.rs).
+tauri-plugin-autostart = "2"
+# A message of Windows before an event starts (main.rs: notify).
+tauri-plugin-notification = "2"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+url = "2"
+# Is there a Bento at the address that was typed (server.rs)? The same one the updater uses.
+reqwest = { version = "0.13", default-features = false, features = ["native-tls"] }
+
+# "On this PC" (src/local/): the server code of Bento in a small JavaScript engine, its data in a
+# SQLite file, and the cryptography it asks for.
+rquickjs = { version = "0.9", features = ["array-buffer"] }
+rusqlite = { version = "0.32", features = ["bundled"] }
+sha2 = "0.10"
+pbkdf2 = { version = "0.12", features = ["hmac"] }
+hkdf = "0.12"
+p256 = { version = "0.13", features = ["ecdh"] }
+aes-gcm = "0.10"
+getrandom = "0.3"
+base64 = "0.22"
+# The person's other devices: the door on this PC, and the code to scan.
+tiny_http = "0.12"
+qrcodegen = "1"
+# The window of Windows to pick a folder.
+rfd = "0.15"
+
+[target.'cfg(windows)'.dependencies]
+# Windows asks whether it is the person (a forgotten PIN: hosting.rs).
+windows = { version = "0.62", features = ["Security_Credentials_UI", "Win32_Foundation", "Win32_System_WinRT"] }
+windows-future = "0.3"
+windows-sys = { version = "0.61", features = ["Win32_Foundation", "Win32_Graphics_Dwm", "Win32_System_Registry", "Win32_System_SystemInformation", "Win32_UI_Input_KeyboardAndMouse", "Win32_UI_Shell", "Win32_UI_WindowsAndMessaging"] }
+
+[profile.release]
+codegen-units = 1
+lto = true
+opt-level = "s"
+panic = "abort"
+strip = true

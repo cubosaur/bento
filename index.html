@@ -1,0 +1,280 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="theme-color" content="#1b1b1b" />
+    <title>Bento</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <!-- use-credentials: the manifest sits behind Cloudflare Access like everything else -->
+    <link rel="manifest" href="/manifest.webmanifest" crossorigin="use-credentials" />
+    <style>
+      /* Shows before the app is there, and until the week is loaded (src/lib/splash.ts sets the
+         steps and takes it away). In the Windows app the bar goes on from where the app's own
+         start page left it (38%). */
+      html {
+        background: #1d1d1d;
+      }
+      #splash {
+        position: fixed;
+        inset: 0;
+        z-index: 200;
+        background: #1d1d1d;
+        transition: opacity 0.3s ease 0.12s;
+      }
+      /* The app is there: its title bar shows above (the window buttons work while it loads). */
+      #splash.under-bar {
+        top: 37px;
+      }
+      #splash.done {
+        opacity: 0;
+        pointer-events: none;
+      }
+      /* The loading screen. The same drawing is in desktop/offline/index.html: change both. */
+      .splash {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 18px;
+        color: #dedede;
+        font: 13px 'Segoe UI', system-ui, -apple-system, sans-serif;
+        user-select: none;
+      }
+      /* The wheel: the tick of the logo draws itself inside a ring that turns. */
+      .splash-wheel {
+        position: relative;
+        width: 76px;
+        height: 76px;
+        display: grid;
+        place-items: center;
+      }
+      .splash-ring {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        animation: splash-turn 1s linear infinite;
+      }
+      .splash-ring circle {
+        fill: none;
+        stroke-width: 3;
+      }
+      .splash-ring .track {
+        stroke: #2e2e2e;
+      }
+      .splash-ring .arc {
+        stroke: #4cc38a;
+        stroke-linecap: round;
+        stroke-dasharray: 52 200;
+      }
+      .splash-tick {
+        width: 36px;
+        height: 36px;
+      }
+      .splash-tick path {
+        fill: none;
+        stroke: #4cc38a;
+        stroke-width: 6;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+        stroke-dasharray: 64;
+        animation: splash-draw 2.2s cubic-bezier(0.3, 0.7, 0.3, 1) infinite;
+      }
+      .splash-label {
+        min-height: 18px;
+        color: #b4b4b4;
+      }
+      /* A new line of the text comes in softly (the lines of a step follow each other). */
+      .splash-label.swap {
+        animation: splash-swap 0.32s ease-out;
+      }
+      @keyframes splash-swap {
+        from {
+          opacity: 0;
+          translate: 0 4px;
+        }
+      }
+      /* The bar: how far the start is. It creeps on by itself until the next step sets it. */
+      .splash-bar {
+        position: relative;
+        width: min(240px, 60vw);
+        height: 4px;
+        border-radius: 2px;
+        background: #2e2e2e;
+        overflow: hidden;
+      }
+      .splash-fill {
+        position: absolute;
+        inset: 0 auto 0 0;
+        width: 40%;
+        border-radius: 2px;
+        background: #4cc38a;
+        transition: width 0.45s cubic-bezier(0.3, 0.7, 0.3, 1);
+        animation: splash-creep 8s cubic-bezier(0.15, 0.6, 0.3, 1) forwards;
+        overflow: hidden;
+      }
+      .splash-fill.set {
+        animation: none;
+      }
+      /* A light that runs along the bar. */
+      .splash-fill::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.55), transparent);
+        translate: -100% 0;
+        animation: splash-shine 1.4s ease-in-out infinite;
+      }
+      @keyframes splash-turn {
+        to {
+          rotate: 360deg;
+        }
+      }
+      @keyframes splash-draw {
+        0% {
+          stroke-dashoffset: 64;
+        }
+        45%,
+        82% {
+          stroke-dashoffset: 0;
+          opacity: 1;
+        }
+        100% {
+          stroke-dashoffset: 0;
+          opacity: 0;
+        }
+      }
+      @keyframes splash-creep {
+        from {
+          width: 40%;
+        }
+        to {
+          width: 56%;
+        }
+      }
+      @keyframes splash-shine {
+        to {
+          translate: 100% 0;
+        }
+      }
+      /* Less motion (Settings, Accessibility, or "Reduce motion" in Windows; the script below
+         sets data-calm): the ring still turns (it says: working), the rest stands still.
+         desktop/offline/index.html knows only the setting of Windows. */
+      html[data-calm] .splash-ring {
+        animation-duration: 2s;
+      }
+      html[data-calm] .splash-tick path,
+      html[data-calm] .splash-label.swap,
+      html[data-calm] .splash-fill::after {
+        animation: none;
+      }
+      /* The light look (Settings, Appearance; the script below sets data-theme). The loading
+         screens of the apps (desktop/offline, android/offline) follow the system. */
+      html[data-theme='light'],
+      html[data-theme='light'] #splash {
+        background: #fdfcfa;
+      }
+      html[data-theme='light'] .splash {
+        color: #262624;
+      }
+      html[data-theme='light'] .splash-label {
+        color: #5a5953;
+      }
+      html[data-theme='light'] .splash-ring .track {
+        stroke: #e8e6dc;
+      }
+      html[data-theme='light'] .splash-bar {
+        background: #e8e6dc;
+      }
+    </style>
+    <script>
+      // Before the app is there (its program still loads): ask the server for the start data
+      // now, so the answers are on their way. src/lib/api.ts takes them. The Monday is worked
+      // out as in src/lib/dates.ts.
+      (function () {
+        // Less motion, as picked in Settings (src/lib/look.ts) or as the system is set.
+        try {
+          var motion = localStorage.getItem('bento.motion');
+          if (motion === 'reduce' || (motion !== 'full' && matchMedia('(prefers-reduced-motion: reduce)').matches)) document.documentElement.setAttribute('data-calm', '');
+        } catch (e) {
+          /* the loading screen moves */
+        }
+        // Light or dark, as picked in Settings (src/lib/look.ts) or as the system is set.
+        try {
+          var theme = localStorage.getItem('bento.theme');
+          var light = theme === 'light' || (theme !== 'dark' && matchMedia('(prefers-color-scheme: light)').matches);
+          document.documentElement.setAttribute('data-theme', light ? 'light' : 'dark');
+          if (light) {
+            document.querySelector('meta[name="color-scheme"]').setAttribute('content', 'light');
+            document.querySelector('meta[name="theme-color"]').setAttribute('content', '#f3f1ea');
+          }
+        } catch (e) {
+          /* dark */
+        }
+        // The text size (Settings, Appearance; src/lib/look.ts and src/lib/zoom.ts): everything
+        // grows together, also this screen.
+        try {
+          var size = Number(localStorage.getItem('bento.size'));
+          if (size === 90 || size === 115 || size === 130) {
+            document.documentElement.style.zoom = String(size / 100);
+            document.documentElement.style.setProperty('--zoom', String(size / 100));
+          }
+        } catch (e) {
+          /* Standard */
+        }
+        try {
+          var d = new Date();
+          d.setDate(d.getDate() - ((d.getDay() + 6) % 7));
+          var two = function (n) {
+            return (n < 10 ? '0' : '') + n;
+          };
+          var week = '/api/week?start=' + d.getFullYear() + '-' + two(d.getMonth() + 1) + '-' + two(d.getDate());
+          var ask = function (path) {
+            var answer = fetch(path, { credentials: 'same-origin', headers: { 'Content-Type': 'application/json' } });
+            // Nobody may take the answer (the app failed to load): that is no error of its own.
+            answer.catch(function () {});
+            return answer;
+          };
+          window.__early = {};
+          window.__early['/api/boot'] = ask('/api/boot');
+          window.__early[week] = ask(week);
+        } catch (e) {
+          /* the app asks itself */
+        }
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="splash" class="splash" role="status" aria-live="polite">
+      <div class="splash-wheel" aria-hidden="true">
+        <svg class="splash-ring" viewBox="0 0 76 76">
+          <circle class="track" cx="38" cy="38" r="35" />
+          <circle class="arc" cx="38" cy="38" r="35" />
+        </svg>
+        <svg class="splash-tick" viewBox="6 6 52 52"><path d="M13 33c6 1 10 6 13 13 5-13 13-23 25-30" /></svg>
+      </div>
+      <div class="splash-label" id="splash-label">Opening Bento…</div>
+      <div class="splash-bar" aria-hidden="true"><i class="splash-fill" id="splash-fill"></i></div>
+    </div>
+    <script>
+      // The text goes through its lines while the program of Bento loads (src/lib/splash.ts
+      // takes over when the app runs).
+      (function () {
+        var lines = ['Opening Bento…', 'Fetching the app…', 'Unpacking the app…', 'Still fetching the app…'];
+        var label = document.getElementById('splash-label');
+        var n = 0;
+        window.__splashLines = setInterval(function () {
+          if (n >= lines.length - 1 || !label.isConnected) return;
+          label.textContent = lines[++n];
+          label.classList.remove('swap');
+          void label.offsetWidth;
+          label.classList.add('swap');
+        }, 1300);
+      })();
+    </script>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

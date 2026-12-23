@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/head" android:layout_width="match_parent" android:layout_height="28dp" android:gravity="center_vertical" android:orientation="horizontal">
+    <ImageView android:layout_width="16dp" android:layout_height="16dp" android:src="@drawable/widget_tick" android:importantForAccessibility="no"/>
+    <TextView android:id="@+id/head_day" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginStart="8dp" android:ellipsize="end" android:letterSpacing="0.05" android:singleLine="true" android:text="@string/w_today" android:textAllCaps="true" android:textColor="@color/w_brand" android:textSize="12sp" android:textStyle="bold"/>
+    <TextView android:id="@+id/head_count" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginEnd="8dp" android:singleLine="true" android:textColor="@color/w_dim" android:textSize="11sp" android:visibility="gone"/>
+    <ImageView android:id="@+id/head_add" android:layout_width="28dp" android:layout_height="28dp" android:background="@drawable/widget_circle" android:contentDescription="@string/w_add" android:padding="6dp" android:src="@drawable/widget_plus"/>
+</LinearLayout>

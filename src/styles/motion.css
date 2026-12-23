@@ -1,0 +1,563 @@
+/* ==========================================================================
+   MOTION: how Bento answers what you do. One spring that overshoots a little and
+   settles. Buttons grow under the pointer and squash when pressed, icons move their own way, menus, panels and dialogs pop open, cards and rows spring in.
+
+   On while <html> has data-motion; lib/app.ts leaves it off for the system setting "reduce motion"
+   (Windows: Animation effects off). The canvas itself stays calm.
+
+   Elements here often have a transform of their own, so the moves use the separate properties
+   scale, translate and rotate: they add to it.
+   ========================================================================== */
+
+:root {
+  /* A spring that overshoots ~16% and settles (linear(), not a bezier). */
+  --m-spring: linear(0, 0.009, 0.035 2.1%, 0.141, 0.281 6.7%, 0.723 12.9%, 0.938 16.7%, 1.017, 1.077, 1.121, 1.149 24.3%, 1.159, 1.163, 1.161, 1.154 29.9%, 1.129 32.8%, 1.051 39.6%, 1.017 43.1%, 0.991, 0.977 51%, 0.974 53.8%, 0.975 57.1%, 0.997 69.8%, 1.003 76.9%, 1.004 83.8%, 1);
+  /* Between one card and the next as they spring in. */
+  --m-stagger: 35ms;
+}
+
+/* ---------- things arriving ---------- */
+
+/* Menus pop open from where they hang. */
+.menu {
+  transform-origin: top left;
+}
+:root[data-motion] .menu {
+  animation: m-pop 0.45s var(--m-spring) backwards;
+}
+/* A tip pops open as a menu does. */
+:root[data-motion] .tip {
+  animation: m-pop 0.35s var(--m-spring) backwards;
+}
+/* A text field that opens in place (the text of a task, the name of a tag) only fades in: it
+   stands where the text stood, so a bounce there pulls the eye away from what is typed. */
+:root[data-motion] :is(.name-field input, .item-edit) {
+  animation: m-field 0.12s ease-out backwards;
+}
+@keyframes m-field {
+  from {
+    opacity: 0.55;
+  }
+}
+/* Dialogs: the backdrop fades, the dialog pops. */
+:root[data-motion] .dialog-backdrop {
+  animation: m-fade 0.25s ease backwards;
+}
+:root[data-motion] .dialog {
+  animation: m-dialog 0.55s var(--m-spring) backwards;
+}
+/* Messages: toasts rise, banners drop, the update box rises from the bottom. */
+:root[data-motion] .toast {
+  animation: m-up 0.5s var(--m-spring) backwards;
+}
+:root[data-motion] .banner {
+  animation: m-drop 0.55s var(--m-spring) backwards;
+}
+:root[data-motion] .update-pop {
+  animation: m-rise 0.6s var(--m-spring) backwards;
+}
+:root[data-motion] .desk-pop {
+  animation: m-rise 0.6s var(--m-spring) 0.8s backwards;
+}
+/* Cards spring in one after another (--i): the categories of the tags, notes, settings. */
+:root[data-motion] :is(.tag-card, .note, .set-card, .wn-card, .cs-card, .ft-tile, .ft-chart) {
+  animation: m-item 0.6s var(--m-spring) backwards;
+  animation-delay: calc(min(var(--i, 0), 14) * var(--m-stagger));
+}
+/* (The plugins in Settings are put in another order: they stand there already.) */
+:root[data-motion] .pl-list.settled .pl-card {
+  animation: none;
+}
+/* A card of Fitness that opens something lifts under the pointer. */
+:root[data-motion] .ft-tile.can:hover {
+  translate: 0 -2px;
+}
+/* A row of the categories of Settings answers the pointer as a row of the sidebar does. */
+:root[data-motion] .set-nav .nav-item:hover {
+  padding-left: 13px;
+}
+/* A new item of a day, a new tag and a new event pop in. */
+:root[data-motion] :is(.item-group, .tag-chip, .blk, .ev-chip) {
+  animation: m-row 0.45s var(--m-spring) backwards;
+}
+/* (Not an event that is moved to another day: it follows the pointer.) */
+:root[data-motion] .blk.moving {
+  animation: none;
+}
+/* The sidebar over the page comes in from the left, the page behind it goes dark. */
+:root[data-motion] .sidebar.over {
+  transition:
+    translate 0.22s cubic-bezier(0.2, 0.8, 0.3, 1),
+    visibility 0s 0.22s;
+}
+:root[data-motion] .sidebar.over.open {
+  transition:
+    translate 0.28s cubic-bezier(0.2, 1.1, 0.35, 1),
+    visibility 0s;
+}
+:root[data-motion] .drawer-back {
+  transition: opacity 0.2s ease;
+}
+/* The buttons of the frame: only the icon answers, in its own way. */
+:root[data-motion] .icon-btn.quiet:is(:hover, :active):not(:disabled) {
+  scale: 1;
+}
+:root[data-motion] [data-icon='menu'] .m2 {
+  transition: transform 0.45s var(--m-spring);
+}
+/* "Check for updates" while the update pop-up shows: the pop-up hops, so the eye finds it. */
+@keyframes m-nudge {
+  0%,
+  100% {
+    transform: translateX(-50%);
+  }
+  25% {
+    transform: translateX(-50%) translateY(-12px) scale(1.04);
+  }
+  50% {
+    transform: translateX(-50%) translateY(3px);
+  }
+  72% {
+    transform: translateX(-50%) translateY(-4px);
+  }
+}
+:root[data-motion] .update-pop.nudged {
+  animation:
+    m-nudge 0.7s ease,
+    update-flash 0.9s ease;
+}
+/* The tag of an item pops when it is set. */
+:root[data-motion] :is(.tagchip, .item-marks > *) {
+  animation: m-dot 0.4s var(--m-spring) backwards;
+}
+/* A tick lands with a small bounce. */
+:root[data-motion] .item-done .tick svg {
+  animation: m-boing 0.4s var(--m-spring) backwards;
+}
+/* Consistency: a ring closes softly (not on the spring: going over its end would open it again),
+   the tick in it lands with a small bounce, and the card gives way a little when it is pressed. */
+:root[data-motion] .cs-ring circle {
+  transition:
+    stroke-dashoffset 0.6s cubic-bezier(0.22, 1, 0.36, 1),
+    stroke 0.25s ease,
+    stroke-opacity 0.2s ease;
+}
+:root[data-motion] .cs-in > * {
+  animation: m-boing 0.45s var(--m-spring) backwards;
+}
+:root[data-motion] .cs-card {
+  transition:
+    scale 0.45s var(--m-spring),
+    border-color 0.15s ease;
+}
+:root[data-motion] button.cs-card:active {
+  scale: 0.97;
+  transition-duration: 0.12s;
+}
+/* The tag that is dragged tilts a little; so do a task and a tab of the sidebar. */
+:root[data-motion] :is(.item.drag-ghost, .nav-ghost) {
+  rotate: -1.5deg;
+  animation: m-pop 0.3s var(--m-spring) backwards;
+}
+:root[data-motion] .drop-line {
+  transition:
+    top 0.12s ease,
+    left 0.12s ease,
+    width 0.12s ease;
+}
+:root[data-motion] .tag-ghost {
+  rotate: -3deg;
+  animation: m-pop 0.3s var(--m-spring) backwards;
+}
+
+/* ---------- hover and press ---------- */
+
+/* Buttons grow under the pointer and squash when pressed. */
+:root[data-motion] :is(.btn, .icon-btn, .color-dot, .tick, .tagchip.pick, .mark-btn, .note-when, .sel-bar-btn) {
+  transition:
+    scale 0.45s var(--m-spring),
+    border-color 0.15s ease,
+    color 0.15s ease,
+    background 0.15s ease,
+    box-shadow 0.2s ease;
+}
+:root[data-motion] :is(.btn, .icon-btn, .tagchip.pick, .mark-btn):hover:not(:disabled) {
+  scale: 1.06;
+}
+:root[data-motion] :is(.color-dot, .tick):hover:not(:disabled) {
+  scale: 1.18;
+}
+:root[data-motion] :is(.btn, .icon-btn, .color-dot, .tick, .tagchip.pick, .mark-btn):active:not(:disabled) {
+  scale: 0.9;
+  transition-duration: 0.12s;
+  transition-timing-function: ease-out;
+}
+/* A colour you pick wobbles like jelly. */
+:root[data-motion] .color-dot.active {
+  animation: m-jelly 0.6s ease-out;
+}
+/* Menu rows and the rows of the sidebar: what is in them springs a little to the right. */
+:root[data-motion] :is(.menu button, .nav-item) {
+  transition:
+    padding-left 0.45s var(--m-spring),
+    background 0.15s ease,
+    color 0.15s ease;
+}
+:root[data-motion] .menu button:hover:not(:disabled) {
+  padding-left: 14px;
+}
+:root[data-motion] .nav .nav-item:hover {
+  padding-left: 13px;
+}
+/* The controls of a form in a menu are not rows: they stay where they are. */
+:root[data-motion] .menu .menu-form .btn:hover:not(:disabled) {
+  padding-left: 12px;
+}
+:root[data-motion] .menu .menu-form .wd:hover:not(:disabled) {
+  padding-left: 0;
+}
+/* The days of a month to pick from stay in their place too; one gives way a little when pressed. */
+:root[data-motion] .menu .dp button:hover:not(:disabled) {
+  padding-left: 0;
+}
+:root[data-motion] .menu .dp .dp-link:hover:not(:disabled) {
+  padding-left: 8px;
+}
+:root[data-motion] .menu .dp .dp-day {
+  transition:
+    scale 0.4s var(--m-spring),
+    background 0.15s ease;
+}
+:root[data-motion] .menu .dp .dp-day:active:not(:disabled) {
+  scale: 0.88;
+}
+/* The line between the days and the canvas shows softly; a task that is picked too. */
+:root[data-motion] .split-bar::after {
+  transition: opacity 0.15s ease;
+}
+:root[data-motion] .item {
+  transition:
+    background 0.12s ease,
+    box-shadow 0.12s ease;
+}
+/* The handle of a task grows under the pointer. */
+:root[data-motion] .grip:hover {
+  --ion: 1;
+}
+/* Settings (the foot of the sidebar) stays in place: only its gear turns. */
+/* The card of a category lifts a little; the dashed "new" card too. */
+:root[data-motion] .tag-card {
+  transition:
+    translate 0.5s var(--m-spring),
+    box-shadow 0.15s ease,
+    border-color 0.2s ease,
+    background 0.2s ease,
+    color 0.2s ease;
+}
+:root[data-motion] :is(.new-card):hover {
+  translate: 0 -2px;
+}
+:root[data-motion] .tag-card.hot {
+  translate: 0 -3px;
+}
+/* ---------- icons ---------- */
+
+/* Every icon answers the pointer (Icon.tsx tags each one with data-icon): hovering its button
+   turns --ion on, and the icon moves its own way on the spring: the pen tips, undo turns back,
+   the bin tips, plus and close turn, the arrow nudges the way it points. Each icon's move is
+   --ix / --iy (shift), --ir (turn) and --is (grow), defaulting to a small tilt. */
+:root[data-motion] svg[data-icon] {
+  translate: calc(var(--ix, 0px) * var(--ion, 0)) calc(var(--iy, 0px) * var(--ion, 0));
+  rotate: calc(var(--ir, -10deg) * var(--ion, 0));
+  scale: calc(1 + var(--is, 0.1) * var(--ion, 0));
+  transition:
+    translate 0.5s var(--m-spring),
+    rotate 0.5s var(--m-spring),
+    scale 0.5s var(--m-spring);
+}
+:root[data-motion] :is(.icon-btn, .btn, .menu button, .nav-item, .update-pop, .tag-chip.chip-add, .new-card):hover:not(:disabled) {
+  --ion: 1;
+}
+/* The arrow that minimizes a meeting card stays where it is under the pointer; it turns when
+   the card opens or closes (up while open, down when minimized). */
+:root[data-motion] :is(.note-fold, .fold-btn) svg[data-icon] {
+  translate: none;
+  scale: 1;
+  rotate: 0deg;
+  transition: rotate 0.45s var(--m-spring);
+}
+:root[data-motion] :is(.note-fold, .fold-btn)[aria-expanded='true'] svg[data-icon] {
+  rotate: 180deg;
+}
+
+[data-icon='menu'] {
+  --ir: 0deg;
+  --is: 0;
+}
+[data-icon='select'] {
+  --ix: -1px;
+  --iy: -1px;
+  --ir: -8deg;
+  --is: 0.05;
+}
+[data-icon='hand'] {
+  --ir: -18deg;
+  --is: 0.05;
+}
+[data-icon='text'],
+[data-icon='bold'],
+[data-icon='italic'],
+[data-icon='strike'],
+[data-icon='bullets'] {
+  --ir: 0deg;
+  --is: 0.16;
+}
+[data-icon='pen'] {
+  --iy: -1px;
+  --ir: -20deg;
+  --is: 0;
+}
+[data-icon='image'],
+[data-icon='week'],
+[data-icon='notes'],
+[data-icon='calendar'],
+[data-icon='page'] {
+  --ir: -8deg;
+}
+[data-icon='more'],
+[data-icon='plus'],
+[data-icon='close'],
+[data-icon='gear'] {
+  --ir: 90deg;
+  --is: 0;
+}
+/* The settings nut has six sides: a sixth of a turn brings it back onto itself. */
+[data-icon='gear'] {
+  --ir: 60deg;
+}
+[data-icon='meeting'] {
+  --iy: -1.5px;
+  --ir: -8deg;
+}
+[data-icon='award'],
+[data-icon='sparkle'] {
+  --ir: 14deg;
+  --is: 0.14;
+}
+[data-icon='tag'] {
+  --ir: -24deg;
+  --is: 0;
+}
+[data-icon='undo'],
+[data-icon='restore'] {
+  --ir: -45deg;
+  --is: 0;
+}
+[data-icon='redo'] {
+  --ir: 45deg;
+  --is: 0;
+}
+[data-icon='repeat'] {
+  --ir: 180deg;
+  --is: 0;
+}
+[data-icon='grip'],
+[data-icon='fit'],
+[data-icon='expand'],
+[data-icon='minus'] {
+  --ir: 0deg;
+  --is: 0.18;
+}
+[data-icon='collapse'] {
+  --ir: 0deg;
+  --is: -0.14;
+}
+[data-icon='front'],
+[data-icon='update'] {
+  --iy: -2px;
+  --ir: 0deg;
+  --is: 0;
+}
+[data-icon='back'],
+[data-icon='download'],
+[data-icon='down'] {
+  --iy: 2px;
+  --ir: 0deg;
+  --is: 0;
+}
+[data-icon='left'] {
+  --ix: -2px;
+  --ir: 0deg;
+  --is: 0;
+}
+[data-icon='right'],
+[data-icon='next'] {
+  --ix: 2px;
+  --ir: 0deg;
+  --is: 0;
+}
+[data-icon='check'] {
+  --ir: -8deg;
+  --is: 0.2;
+}
+[data-icon='trash'] {
+  --ir: 12deg;
+  --is: 0;
+}
+[data-icon='pin'],
+[data-icon='place'] {
+  --iy: -1.5px;
+  --ir: 0deg;
+  --is: 0.05;
+}
+[data-icon='link'] {
+  --ir: -35deg;
+  --is: 0;
+}
+[data-icon='textSmaller'] {
+  --iy: 1px;
+  --ir: 0deg;
+  --is: -0.12;
+}
+[data-icon='textBigger'] {
+  --iy: -1px;
+  --ir: 0deg;
+  --is: 0.15;
+}
+[data-icon='help'],
+[data-icon='clock'] {
+  --ir: -14deg;
+  --is: 0.14;
+}
+[data-icon='umbrella'] {
+  --iy: -2px;
+  --ir: -8deg;
+}
+
+/* ---------- keyframes ---------- */
+
+@keyframes m-pop {
+  from {
+    opacity: 0;
+    scale: 0.85;
+    translate: 0 -6px;
+  }
+}
+@keyframes m-dot {
+  from {
+    opacity: 0;
+    scale: 0.4;
+  }
+}
+@keyframes m-row {
+  from {
+    opacity: 0;
+    translate: -10px 0;
+  }
+}
+@keyframes m-dialog {
+  from {
+    opacity: 0;
+    scale: 0.92;
+    translate: 0 14px;
+  }
+}
+@keyframes m-item {
+  from {
+    opacity: 0;
+    translate: 0 14px;
+    scale: 0.97;
+  }
+}
+@keyframes m-up {
+  from {
+    opacity: 0;
+    translate: 0 14px;
+    scale: 0.95;
+  }
+}
+@keyframes m-rise {
+  from {
+    opacity: 0;
+    translate: 0 28px;
+    scale: 0.95;
+  }
+}
+@keyframes m-drop {
+  from {
+    opacity: 0;
+    translate: 0 -18px;
+    scale: 0.95;
+  }
+}
+@keyframes m-fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes m-boing {
+  from {
+    scale: 0;
+  }
+}
+@keyframes m-jelly {
+  0%,
+  100% {
+    transform: none;
+  }
+  25% {
+    transform: scale(1.12, 0.88);
+  }
+  45% {
+    transform: scale(0.93, 1.08);
+  }
+  65% {
+    transform: scale(1.04, 0.97);
+  }
+  85% {
+    transform: scale(0.99, 1.01);
+  }
+}
+
+/* Import from Teams: the days of what was read come in one after the other. */
+:root[data-motion] .ti-day {
+  animation: m-item 0.55s var(--m-spring) backwards;
+}
+:root[data-motion] .ti-day:nth-child(2) { animation-delay: 40ms; }
+:root[data-motion] .ti-day:nth-child(3) { animation-delay: 80ms; }
+:root[data-motion] .ti-day:nth-child(4) { animation-delay: 120ms; }
+:root[data-motion] .ti-day:nth-child(5) { animation-delay: 160ms; }
+:root[data-motion] .ti-day:nth-child(n + 6) { animation-delay: 200ms; }
+:root[data-motion] .ti-row:active:not(:has(input)) {
+  scale: 0.995;
+}
+
+/* The journal (plugins/journal): the panel of the locked page pops as a dialog does, the text of
+   a day fades in as a field that opens in place, a key of the pad squashes, and a wrong PIN
+   shakes the dots (without motion they only turn red). */
+:root[data-motion] .jr-lock-card {
+  animation: m-dialog 0.55s var(--m-spring) backwards;
+}
+:root[data-motion] .jr-col {
+  animation: m-field 0.18s ease-out backwards;
+}
+:root[data-motion] .pin-pad button:active:not(:disabled) {
+  scale: 0.94;
+}
+:root[data-motion] .pin-dots.shake {
+  animation: pin-shake 0.4s ease;
+}
+@keyframes pin-shake {
+  20% {
+    translate: -8px 0;
+  }
+  40% {
+    translate: 7px 0;
+  }
+  60% {
+    translate: -5px 0;
+  }
+  80% {
+    translate: 3px 0;
+  }
+}

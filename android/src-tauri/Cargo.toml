@@ -1,0 +1,29 @@
+[package]
+name = "bento-android"
+version = "0.1.0"
+description = "Bento: the week planner, as an Android app"
+authors = ["Angelo Tsiflas"]
+edition = "2021"
+rust-version = "1.90"
+publish = false
+
+# Only a library: Android loads it (System.loadLibrary in the Android project, gen/android).
+[lib]
+name = "bento_android"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+url = "2"
+
+[profile.release]
+codegen-units = 1
+lto = true
+opt-level = "s"
+panic = "abort"
+strip = true

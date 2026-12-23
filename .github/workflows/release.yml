@@ -1,0 +1,77 @@
+# A tag v2.3.0 makes that version: the installer for Windows, the app for Android and update.json.
+# It is a pre-release at first: only apps with "Receive immediate updates" get it (the release
+# `next` always has the update.json of the newest version). weekly.yml gives it to everyone.
+#
+# Secrets: UPDATE_KEY (and UPDATE_KEY_PASSWORD, may be empty) signs the installer, ANDROID_KEY (the
+# keystore as base64) and ANDROID_KEY_PASSWORD the app for Android.
+name: Release
+on:
+  push:
+    tags: ['v*']
+permissions:
+  contents: read
+jobs:
+  windows:
+    if: github.repository == 'cubosaur/bento'
+    runs-on: windows-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 24, cache: npm }
+      - run: npm ci
+      - run: npm run build
+      - run: cargo test
+        working-directory: desktop/src-tauri
+      - name: The key
+        shell: bash
+        env: { KEY: '${{ secrets.UPDATE_KEY }}' }
+        run: |
+          [ -n "$KEY" ] || { echo "::error::the secret UPDATE_KEY is not set"; exit 1; }
+          printf '%s' "$KEY" > "$RUNNER_TEMP/updater.key"
+      - shell: bash
+        env: { BENTO_UPDATE_KEY_PASSWORD: '${{ secrets.UPDATE_KEY_PASSWORD }}' }
+        run: BENTO_UPDATE_KEY="$RUNNER_TEMP/updater.key" npm run desktop:release
+      - uses: actions/upload-artifact@v7
+        with: { name: windows, path: desktop/release, if-no-files-found: error }
+  android:
+    if: github.repository == 'cubosaur/bento'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 24, cache: npm }
+      - uses: actions/setup-java@v6
+        with: { distribution: temurin, java-version: 17 }
+      - run: npm ci
+      - run: rustup target add aarch64-linux-android x86_64-linux-android
+      - name: The key
+        env: { KEY: '${{ secrets.ANDROID_KEY }}', PASS: '${{ secrets.ANDROID_KEY_PASSWORD }}' }
+        run: |
+          [ -n "$KEY" ] || { echo "::error::the secret ANDROID_KEY is not set"; exit 1; }
+          printf '%s' "$KEY" | base64 -d > "$RUNNER_TEMP/android.jks"
+          printf '%s' "$PASS" > "$RUNNER_TEMP/android.jks.pass"
+      - run: BENTO_ANDROID_KEY="$RUNNER_TEMP/android.jks" npm run android:release
+        env: { BENTO_ANDROID: /home/runner/android }
+      - run: mv android/release/Bento-*.apk Bento.apk
+      - uses: actions/upload-artifact@v7
+        with: { name: android, path: Bento.apk, if-no-files-found: error }
+  publish:
+    needs: [windows, android]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      TAG: ${{ github.ref_name }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with: { path: files, merge-multiple: true }
+      - run: node scripts/release-notes.mjs "${TAG#v}" > notes.md
+      - run: gh release create "$TAG" files/Bento-setup.exe files/Bento.apk files/update.json --verify-tag --prerelease --title "Bento ${TAG#v}" --notes-file notes.md
+      - name: The newest version, for immediate updates
+        run: |
+          gh release view next >/dev/null 2>&1 || gh release create next --prerelease --target "$GITHUB_SHA" --title "The newest version" --notes "Apps with \"Receive immediate updates\" look here. To download Bento, take the latest release."
+          gh release upload next files/update.json --clobber

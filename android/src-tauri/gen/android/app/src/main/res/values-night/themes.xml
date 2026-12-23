@@ -1,0 +1,7 @@
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <!-- The phone in its dark look: the window is the grey of the loading screen before the page
+         draws, also behind the splash of Android (values-night-v31). -->
+    <style name="Theme.bento_android" parent="Theme.Material3.Dark.NoActionBar">
+        <item name="android:windowBackground">@color/bento_page</item>
+    </style>
+</resources>

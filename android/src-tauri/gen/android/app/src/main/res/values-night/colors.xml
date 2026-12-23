@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The loading screen of Bento (android/offline/index.html), dark. -->
+    <color name="bento_page">#FF1D1D1D</color>
+</resources>

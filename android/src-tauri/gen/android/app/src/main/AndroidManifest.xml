@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <uses-permission android:name="android.permission.INTERNET" />
+    <!-- The widgets (Widgets.kt, WidgetSync.kt): Bento is asked for news only while there is a
+         network, and the widgets are drawn again at the minute ("in 54 min", the line of the time
+         now). Neither asks the person anything. -->
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" android:maxSdkVersion="32" />
+    <uses-permission android:name="android.permission.USE_EXACT_ALARM" />
+
+    <!-- Bento: a phone app (no Android TV). The window turns with the phone and gets the room the
+         keyboard leaves (MainActivity.kt: the insets). -->
+    <application
+        android:icon="@mipmap/ic_launcher"
+        android:label="@string/app_name"
+        android:theme="@style/Theme.bento_android"
+        android:usesCleartextTraffic="${usesCleartextTraffic}">
+        <activity
+            android:configChanges="orientation|keyboardHidden|keyboard|screenSize|locale|smallestScreenSize|screenLayout|uiMode"
+            android:launchMode="singleTask"
+            android:label="@string/main_activity_title"
+            android:name=".MainActivity"
+            android:windowSoftInputMode="adjustResize"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <!-- "Add to Bento Tray" in the share sheet: pictures, texts and web addresses go into the
+             tray of the plugin Canvas (ShareToTray.kt). It has no window: the person stays where
+             they are. The page turns it off with the plugin. -->
+        <activity
+            android:name=".ShareActivity"
+            android:exported="true"
+            android:label="@string/share_tray"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar"
+            android:taskAffinity=""
+            android:excludeFromRecents="true"
+            android:noHistory="true">
+            <intent-filter>
+                <action android:name="android.intent.action.SEND" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="image/*" />
+                <data android:mimeType="text/plain" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.SEND_MULTIPLE" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="image/*" />
+            </intent-filter>
+        </activity>
+        <!-- Sends what was shared, when there is a network. -->
+        <service android:name=".TraySend" android:exported="false" android:permission="android.permission.BIND_JOB_SERVICE" />
+
+        <!-- The widgets on the home screen (1.49): Today, Tasks, Next meeting, Meetings. -->
+        <receiver android:name=".TodayWidget" android:exported="false" android:label="@string/w_today">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_today" />
+        </receiver>
+        <receiver android:name=".TasksWidget" android:exported="false" android:label="@string/w_tasks">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_tasks" />
+        </receiver>
+        <receiver android:name=".NextWidget" android:exported="false" android:label="@string/w_next">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_next" />
+        </receiver>
+        <receiver android:name=".MeetingsWidget" android:exported="false" android:label="@string/w_meetings">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_meetings" />
+        </receiver>
+        <!-- The two widgets for a new weekly note (1.84): a small button and a bar. -->
+        <receiver android:name=".NoteButtonWidget" android:exported="false" android:label="@string/w_note">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_note" />
+        </receiver>
+        <receiver android:name=".NoteBarWidget" android:exported="false" android:label="@string/w_note_bar">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_note_bar" />
+        </receiver>
+        <!-- A tick in a widget, and the minute. -->
+        <receiver android:name=".WidgetActions" android:exported="false" />
+        <!-- The rows of the lists in the widgets. -->
+        <service android:name=".WidgetLists" android:exported="false" android:permission="android.permission.BIND_REMOTEVIEWS" />
+        <!-- Bento is asked how things are, for the widgets. -->
+        <service android:name=".WidgetSync" android:exported="false" android:permission="android.permission.BIND_JOB_SERVICE" />
+
+        <provider
+          android:name="androidx.core.content.FileProvider"
+          android:authorities="${applicationId}.fileprovider"
+          android:exported="false"
+          android:grantUriPermissions="true">
+          <meta-data
+            android:name="android.support.FILE_PROVIDER_PATHS"
+            android:resource="@xml/file_paths" />
+        </provider>
+    </application>
+</manifest>

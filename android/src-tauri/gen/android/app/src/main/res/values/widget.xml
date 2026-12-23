@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The widgets (Widgets.kt): the colours of Bento (src/styles/app.css). -->
+    <color name="w_panel">#FF1C1C1C</color>
+    <color name="w_field">#FF2A2A2A</color>
+    <color name="w_text">#FFDEDEDE</color>
+    <color name="w_dim">#FF969696</color>
+    <color name="w_brand">#FF4CC38A</color>
+    <color name="w_now">#FFFF6B5E</color>
+    <dimen name="w_radius">24dp</dimen>
+    <string name="w_today">Today</string>
+    <string name="w_today_about">The meetings and the tasks of today. Touch a circle to tick a task.</string>
+    <string name="w_tasks">Tasks</string>
+    <string name="w_tasks_about">The open tasks of today, to tick.</string>
+    <string name="w_next">Next meeting</string>
+    <string name="w_next_about">The meeting that runs or comes next, and how long until it starts.</string>
+    <string name="w_meetings">Meetings</string>
+    <string name="w_meetings_about">The meetings of today, with a line for the time now.</string>
+    <string name="w_add">Add a task for today</string>
+    <string name="w_note">New note</string>
+    <string name="w_note_about">A small button that adds a note to the weekly notes of this week.</string>
+    <string name="w_note_bar">Add a note</string>
+    <string name="w_note_bar_about">A bar that adds a note to the weekly notes of this week.</string>
+    <string name="w_note_bar_text">Add a note to this week</string>
+</resources>

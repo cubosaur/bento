@@ -1,0 +1,94 @@
+<!doctype html>
+<!-- A device that is not known to this PC sees this page in the place of Bento (devices.rs). -->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="dark light" />
+    <title>Bento</title>
+    <link rel="icon" href="/favicon.svg" />
+    <style>
+      :root { --page: #1d1d1d; --text: #e6e6e6; --dim: #9b9b9b; --line: #3a3a3a; --btn: #2a2a2a; --accent: #7a9ae8; --track: #2f2f2f; }
+      @media (prefers-color-scheme: light) { :root { --page: #faf9f5; --text: #141413; --dim: #6b6961; --line: #dedbd0; --btn: #fff; --accent: #c6613f; --track: #e8e5da; } }
+      * { box-sizing: border-box; }
+      body { margin: 0; min-height: 100dvh; display: grid; place-items: center; background: var(--page); color: var(--text); font: 15px/1.45 'Segoe UI Variable', 'Segoe UI', system-ui, sans-serif; }
+      main { display: grid; justify-items: center; gap: 10px; padding: 24px; text-align: center; }
+      [hidden] { display: none !important; }
+      h1 { margin: 0; font-size: 20px; font-weight: 650; }
+      p { margin: 0; color: var(--dim); }
+      .code { margin: 14px 0; font-size: 46px; font-weight: 700; letter-spacing: 0.22em; padding-left: 0.22em; font-variant-numeric: tabular-nums; }
+      button { margin-top: 14px; min-width: 120px; height: 42px; padding: 0 18px; border: 1px solid var(--line); border-radius: 9px; background: var(--btn); color: inherit; font: inherit; cursor: pointer; }
+      .bar { width: 220px; height: 4px; margin-top: 14px; border-radius: 4px; background: var(--track); overflow: hidden; }
+      .bar i { display: block; height: 100%; width: 0; border-radius: 4px; background: var(--accent); transition: width 1.6s ease-out; }
+      svg { width: 44px; height: 44px; margin-bottom: 8px; }
+      svg path { fill: none; stroke: #3fae7a; stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; }
+    </style>
+  </head>
+  <body>
+    <main id="ask">
+      <svg viewBox="6 6 52 52" aria-hidden="true"><path d="M13 33c6 1 10 6 13 13 5-13 13-23 25-30" /></svg>
+      <h1>Is this your PC?</h1>
+      <p>It shows the same code.</p>
+      <div class="code" id="code" aria-live="polite">&nbsp;</div>
+      <p>Waiting for your PC…</p>
+      <button id="cancel">Cancel</button>
+    </main>
+    <main id="in" hidden>
+      <h1>Getting your weeks</h1>
+      <div class="bar"><i id="fill"></i></div>
+    </main>
+    <main id="no" hidden>
+      <h1 id="why">Your PC said no</h1>
+      <button id="again">Try again</button>
+    </main>
+    <script>
+      const $ = (id) => document.getElementById(id);
+      const show = (id) => ['ask', 'in', 'no'].forEach((x) => ($(x).hidden = x !== id));
+      let join = null, timer = 0;
+      const over = (why) => {
+        clearTimeout(timer);
+        join = null;
+        $('why').textContent = why;
+        show('no');
+      };
+      const look = async () => {
+        if (!join) return;
+        let said = null;
+        try {
+          const r = await fetch(`/join/${join.id}`, { headers: { 'X-Join': join.key }, cache: 'no-store' });
+          said = r.status === 404 ? { state: 'gone' } : await r.json();
+        } catch {
+          /* asked again */
+        }
+        if (!join) return;
+        if (said?.state === 'in') {
+          show('in');
+          requestAnimationFrame(() => requestAnimationFrame(() => ($('fill').style.width = '100%')));
+          return void setTimeout(() => location.replace('/'), 900);
+        }
+        if (said?.state === 'no') return over('Your PC said no');
+        if (said?.state === 'gone') return over('Your PC did not answer');
+        timer = setTimeout(look, 1200);
+      };
+      const start = async () => {
+        show('ask');
+        $('code').textContent = '\u00a0';
+        try {
+          const r = await fetch('/join', { method: 'POST' });
+          if (!r.ok) return over(r.status === 429 ? 'Too many devices ask' : 'Your PC did not answer');
+          join = await r.json();
+        } catch {
+          return over('Your PC did not answer');
+        }
+        $('code').textContent = join.code;
+        timer = setTimeout(look, 1200);
+      };
+      $('again').onclick = start;
+      $('cancel').onclick = () => {
+        if (join) void fetch(`/join/${join.id}`, { method: 'DELETE', headers: { 'X-Join': join.key }, keepalive: true }).catch(() => {});
+        over('Cancelled');
+      };
+      start();
+    </script>
+  </body>
+</html>

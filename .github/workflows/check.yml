@@ -1,0 +1,53 @@
+# Does it still build, and does a Bento on a PC still answer? For every change and every pull request.
+name: Check
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: check-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 24, cache: npm }
+      - uses: actions/cache@v6
+        with:
+          path: |
+            ~/.cargo/registry
+            desktop/src-tauri/target
+          key: windows-debug-${{ hashFiles('desktop/src-tauri/Cargo.lock') }}
+      - run: npm ci
+      - run: npm run build
+      - run: cargo test
+        working-directory: desktop/src-tauri
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 24, cache: npm }
+      - uses: actions/setup-java@v6
+        with: { distribution: temurin, java-version: 17 }
+      - uses: actions/cache@v6
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/android/gradle
+            android/src-tauri/target
+          key: android-${{ hashFiles('android/src-tauri/Cargo.lock') }}
+      - run: npm ci
+      - run: rustup target add aarch64-linux-android x86_64-linux-android
+      # (As a release, with a key that is thrown away.)
+      - run: BENTO_ANDROID_KEY="$RUNNER_TEMP/android.jks" npm run android:release -- --new-key
+        env: { BENTO_ANDROID: /home/runner/android }
+      - uses: actions/upload-artifact@v7
+        with: { name: android, path: android/release, if-no-files-found: error, retention-days: 7 }

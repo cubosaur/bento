@@ -1,0 +1,7 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "local",
+  "description": "The local page (connecting, cannot connect, which server): the window buttons, Try again and the address.",
+  "windows": ["*"],
+  "permissions": ["allow-win-minimize", "allow-win-toggle-maximize", "allow-win-is-maximized", "allow-win-close", "allow-win-start-drag", "allow-shell-retry", "allow-server-use", "allow-shell-trouble", "allow-shell-again", "allow-shell-releases", "allow-host-here", "allow-host-folder", "allow-host-last-copy"]
+}

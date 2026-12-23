@@ -1,0 +1,38 @@
+# Thursday morning: the newest version that is at least a day old becomes the release for everyone.
+# By hand (Run workflow): a version at once, for a fix that cannot wait.
+name: Weekly release
+on:
+  schedule:
+    - cron: '0 5 * * 4'
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'The version for everyone, now (2.3.0)'
+        required: true
+permissions:
+  contents: write
+concurrency: weekly
+jobs:
+  everyone:
+    if: github.repository == 'cubosaur/bento'
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      ASKED: ${{ inputs.version }}
+    steps:
+      - run: |
+          if [ -n "$ASKED" ]; then
+            tag="v${ASKED#v}"
+          else
+            # (Never one from before what everyone has: a fix may have gone out by hand.)
+            has=$(gh api "repos/$GH_REPO/releases/latest" --jq .created_at 2>/dev/null || echo 1970-01-01T00:00:00Z)
+            tag=$(gh api "repos/$GH_REPO/releases?per_page=50" | HAS="$has" jq -r '[.[] | select((.tag_name | test("^v[0-9]")) and (.draft | not) and .created_at > env.HAS and ((now - (.published_at | fromdate)) > 86400))] | sort_by(.created_at) | last | .tag_name // empty')
+          fi
+          [ -n "$tag" ] || { echo "Nothing new this week."; exit 0; }
+          if [ "$(gh release view "$tag" --json isPrerelease --jq .isPrerelease)" = false ]; then
+            echo "Everyone has $tag already."
+            exit 0
+          fi
+          gh release edit "$tag" --prerelease=false --latest
+          echo "$tag is the release for everyone." >> "$GITHUB_STEP_SUMMARY"

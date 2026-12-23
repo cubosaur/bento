@@ -1,0 +1,4 @@
+{
+  "description": "What the Bento page may ask of the app: it goes to the background, a short buzz, the icons of the bars of the phone, what the widgets on the home screen show, and the fingerprint of the phone as a way into the journal. Only the server the person chose gets these commands (lib.rs: let_page), no other site (a sign-in page shows in the same window).",
+  "permissions": ["allow-app-exit", "allow-app-buzz", "allow-app-bars", "allow-widget-call", "allow-finger-call", "allow-page-here"]
+}

@@ -1,0 +1,482 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Bento</title>
+    <style>
+      html,
+      body {
+        margin: 0;
+        height: 100%;
+        background: #1d1d1d;
+        color: #dedede;
+        font: 13px 'Segoe UI', system-ui, sans-serif;
+        user-select: none;
+      }
+      .bar {
+        height: 36px;
+        background: #1b1b1b;
+        border-bottom: 1px solid #2f2f2f;
+        display: flex;
+        align-items: center;
+      }
+      .bar .grow {
+        flex: 1;
+        align-self: stretch;
+      }
+      .winbtn {
+        width: 46px;
+        height: 36px;
+        border: 0;
+        background: transparent;
+        color: #cfcfcf;
+        display: grid;
+        place-items: center;
+        cursor: default;
+      }
+      .winbtn:hover {
+        background: #333;
+      }
+      .winbtn.close:hover {
+        background: #c42b1c;
+        color: #fff;
+      }
+      main {
+        max-width: 460px;
+        margin: 14vh auto 0;
+        padding: 28px;
+        border: 1px solid #353535;
+        border-radius: 14px;
+        background: #1f1f1f;
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+      }
+      #setup {
+        box-sizing: border-box;
+        width: min(460px, calc(100% - 32px));
+      }
+      h1 {
+        margin: 0;
+        font-size: 20px;
+        font-weight: 600;
+      }
+      p {
+        margin: 0;
+        line-height: 1.5;
+        color: #bdbdbd;
+      }
+      .row {
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        gap: 8px;
+      }
+      button.primary {
+        height: 34px;
+        padding: 0 16px;
+        border-radius: 8px;
+        border: 0;
+        background: #5b9dff;
+        color: #0d1b2e;
+        font: inherit;
+        font-weight: 600;
+        cursor: pointer;
+      }
+      b {
+        font-weight: 600;
+        color: #dedede;
+        overflow-wrap: anywhere;
+      }
+      button.quiet {
+        height: 34px;
+        padding: 0 14px;
+        border: 0;
+        border-radius: 8px;
+        background: transparent;
+        color: #bdbdbd;
+        font: inherit;
+        cursor: pointer;
+      }
+      button.quiet:hover {
+        color: #ffffff;
+      }
+      button:disabled {
+        opacity: 0.5;
+        cursor: default;
+      }
+      form {
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+      }
+      #address {
+        box-sizing: border-box;
+        width: 100%;
+        height: 38px;
+        padding: 0 12px;
+        border: 1px solid #3f3f3f;
+        border-radius: 8px;
+        background: #191919;
+        color: #dedede;
+        font: inherit;
+        user-select: text;
+      }
+      #address:focus {
+        outline: none;
+        border-color: #5b9dff;
+      }
+      #said {
+        flex: 1;
+        color: #bdbdbd;
+      }
+      #said.bad {
+        color: #ff8f85;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      body {
+        display: flex;
+        flex-direction: column;
+      }
+      .bar {
+        flex: none;
+      }
+      #connecting {
+        flex: 1;
+        /* A little above the middle, as the eye expects it. */
+        padding-bottom: 8vh;
+      }
+      /* The loading screen. The same drawing is in index.html of the page: change both. */
+      .splash {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 18px;
+        color: #dedede;
+        font: 13px 'Segoe UI', system-ui, -apple-system, sans-serif;
+        user-select: none;
+      }
+      /* The wheel: the tick of the logo draws itself inside a ring that turns. */
+      .splash-wheel {
+        position: relative;
+        width: 76px;
+        height: 76px;
+        display: grid;
+        place-items: center;
+      }
+      .splash-ring {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        animation: splash-turn 1s linear infinite;
+      }
+      .splash-ring circle {
+        fill: none;
+        stroke-width: 3;
+      }
+      .splash-ring .track {
+        stroke: #2e2e2e;
+      }
+      .splash-ring .arc {
+        stroke: #4cc38a;
+        stroke-linecap: round;
+        stroke-dasharray: 52 200;
+      }
+      .splash-tick {
+        width: 36px;
+        height: 36px;
+      }
+      .splash-tick path {
+        fill: none;
+        stroke: #4cc38a;
+        stroke-width: 6;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+        stroke-dasharray: 64;
+        animation: splash-draw 2.2s cubic-bezier(0.3, 0.7, 0.3, 1) infinite;
+      }
+      .splash-label {
+        min-height: 18px;
+        color: #b4b4b4;
+      }
+      /* A new line of the text comes in softly (the lines of a step follow each other). */
+      .splash-label.swap {
+        animation: splash-swap 0.32s ease-out;
+      }
+      @keyframes splash-swap {
+        from {
+          opacity: 0;
+          translate: 0 4px;
+        }
+      }
+      /* The bar: how far the start is. It creeps on by itself until the next step sets it. */
+      .splash-bar {
+        position: relative;
+        width: min(240px, 60vw);
+        height: 4px;
+        border-radius: 2px;
+        background: #2e2e2e;
+        overflow: hidden;
+      }
+      .splash-fill {
+        position: absolute;
+        inset: 0 auto 0 0;
+        width: 4%;
+        border-radius: 2px;
+        background: #4cc38a;
+        transition: width 0.45s cubic-bezier(0.3, 0.7, 0.3, 1);
+        animation: splash-creep 6s cubic-bezier(0.15, 0.6, 0.3, 1) forwards;
+        overflow: hidden;
+      }
+      .splash-fill.set {
+        animation: none;
+      }
+      /* A light that runs along the bar. */
+      .splash-fill::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.55), transparent);
+        translate: -100% 0;
+        animation: splash-shine 1.4s ease-in-out infinite;
+      }
+      @keyframes splash-turn {
+        to {
+          rotate: 360deg;
+        }
+      }
+      @keyframes splash-draw {
+        0% {
+          stroke-dashoffset: 64;
+        }
+        45%,
+        82% {
+          stroke-dashoffset: 0;
+          opacity: 1;
+        }
+        100% {
+          stroke-dashoffset: 0;
+          opacity: 0;
+        }
+      }
+      @keyframes splash-creep {
+        from {
+          width: 4%;
+        }
+        to {
+          width: 38%;
+        }
+      }
+      @keyframes splash-shine {
+        to {
+          translate: 100% 0;
+        }
+      }
+      /* "Reduce motion" in Windows: the ring still turns (it says: working), the rest stands still. */
+      @media (prefers-reduced-motion: reduce) {
+        .splash-ring {
+          animation-duration: 2s;
+        }
+        .splash-tick path,
+        .splash-label.swap,
+        .splash-fill::after {
+          animation: none;
+        }
+      }
+      /* The two places the data can be. */
+      .pick {
+        display: flex;
+        gap: 12px;
+        align-items: flex-start;
+        width: 100%;
+        height: auto;
+        margin: 0 0 8px;
+        padding: 12px 14px;
+        border: 1px solid #3a3a3a;
+        border-radius: 10px;
+        background: transparent;
+        color: inherit;
+        font: inherit;
+        text-align: left;
+        cursor: pointer;
+      }
+      .pick:hover {
+        background: #2a2a2a;
+      }
+      .pick[aria-pressed='true'] {
+        border-color: #4cc38a;
+        box-shadow: 0 0 0 1px #4cc38a;
+      }
+      .pick svg {
+        flex: none;
+        width: 20px;
+        height: 20px;
+        margin-top: 1px;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 1.8;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      .pick b,
+      .pick small {
+        display: block;
+      }
+      .pick small {
+        margin-top: 1px;
+        color: #a3a3a3;
+        font-size: 12.5px;
+      }
+      #wrong {
+        margin-right: auto;
+        color: #ff9d8a;
+      }
+      /* The light look of the system (1.58): the page may be light too (Settings, Appearance). */
+      @media (prefers-color-scheme: light) {
+        body {
+          background: #fdfcfa;
+          color: #262624;
+        }
+        .bar {
+          background: #f3f1ea;
+          border-bottom-color: #eae8e0;
+        }
+        .winbtn {
+          color: #4a4944;
+        }
+        .winbtn:hover {
+          background: #e8e6dc;
+        }
+        .winbtn.close:hover {
+          color: #fff;
+        }
+        main {
+          border-color: #e0ded6;
+          background: #ffffff;
+        }
+        p {
+          color: #5a5953;
+        }
+        button.primary {
+          background: #c6613f;
+          color: #ffffff;
+        }
+        b {
+          color: #262624;
+        }
+        .pick {
+          border-color: #d5d2c8;
+        }
+        .pick:hover {
+          background: #f5f3ec;
+        }
+        .pick[aria-pressed='true'] {
+          border-color: #c6613f;
+          box-shadow: 0 0 0 1px #c6613f;
+        }
+        .pick small {
+          color: #5a5953;
+        }
+        #wrong {
+          color: #b3341f;
+        }
+        button.quiet,
+        #said {
+          color: #5a5953;
+        }
+        button.quiet:hover {
+          color: #141413;
+        }
+        #address {
+          border-color: #d5d2c8;
+          background: #ffffff;
+          color: #262624;
+        }
+        #address:focus {
+          border-color: #c6613f;
+        }
+        #said.bad {
+          color: #b3341f;
+        }
+        .splash {
+          color: #262624;
+        }
+        .splash-ring .track {
+          stroke: #e8e6dc;
+        }
+        .splash-label {
+          color: #5a5953;
+        }
+        .splash-bar {
+          background: #e8e6dc;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="bar" id="bar">
+      <span class="grow"></span>
+      <button class="winbtn" id="min" aria-label="Minimize" title="Minimize">
+        <svg width="10" height="10" viewBox="0 0 10 10"><path d="M0 5h10" stroke="currentColor" /></svg>
+      </button>
+      <button class="winbtn" id="max" aria-label="Maximize" title="Maximize">
+        <svg width="10" height="10" viewBox="0 0 10 10"><path d="M.5 .5h9v9h-9z" fill="none" stroke="currentColor" /></svg>
+      </button>
+      <button class="winbtn close" id="close" aria-label="Close" title="Close">
+        <svg width="10" height="10" viewBox="0 0 10 10"><path d="M0 0l10 10M10 0L0 10" stroke="currentColor" /></svg>
+      </button>
+    </div>
+    <div id="connecting" class="splash" role="status" aria-live="polite">
+      <div class="splash-wheel" aria-hidden="true">
+        <svg class="splash-ring" viewBox="0 0 76 76">
+          <circle class="track" cx="38" cy="38" r="35" />
+          <circle class="arc" cx="38" cy="38" r="35" />
+        </svg>
+        <svg class="splash-tick" viewBox="6 6 52 52"><path d="M13 33c6 1 10 6 13 13 5-13 13-23 25-30" /></svg>
+      </div>
+      <div class="splash-label" id="connecting-label">Starting Bento…</div>
+      <div class="splash-bar" aria-hidden="true"><i class="splash-fill" id="connecting-fill"></i></div>
+    </div>
+    <main id="offline" hidden>
+      <h1>Cannot connect to Bento</h1>
+      <p>Bento is at <b id="where"></b>. Check the connection of this PC. Bento tries again by itself: after a few seconds at first, then every 15 seconds.</p>
+      <div class="row">
+        <button class="quiet" id="other">Other address</button>
+        <button class="primary" id="retry">Try again</button>
+      </div>
+    </main>
+    <main id="setup" hidden>
+      <h1>Where is your data?</h1>
+      <form id="form" novalidate>
+        <button type="button" class="pick" id="pick-pc" aria-pressed="true">
+          <svg viewBox="0 0 24 24"><path d="M3.5 5h17v11h-17zM9 20h6M12 16v4" /></svg>
+          <span><b>On this PC</b><small>Works without an account and without internet.</small></span>
+        </button>
+        <button type="button" class="pick" id="pick-own" aria-pressed="false">
+          <svg viewBox="0 0 24 24"><path d="M7 18.5h10.2a3.8 3.8 0 0 0 .7-7.5A6 6 0 0 0 6.3 9.9 4.4 4.4 0 0 0 7 18.5z" /></svg>
+          <span><b>On my own server</b><small>Another PC with Bento, or a server you set up.</small></span>
+        </button>
+        <input id="address" type="url" inputmode="url" placeholder="https://" aria-label="The address of your server" autocomplete="off" autocapitalize="off" spellcheck="false" hidden />
+        <div class="row">
+          <span id="said" role="status"></span>
+          <button type="button" class="quiet" id="back" hidden>Back</button>
+          <button class="primary" id="use">Next</button>
+        </div>
+      </form>
+    </main>
+    <main id="trouble" hidden>
+      <h1 id="what"></h1>
+      <p id="why"></p>
+      <div class="row">
+        <span id="wrong" role="status"></span>
+        <button class="quiet" id="other-way"></button>
+        <button class="primary" id="way"></button>
+      </div>
+    </main>
+    <script src="offline.js"></script>
+  </body>
+</html>

@@ -1,0 +1,7046 @@
+/* The look of Bento: dark grey, Segoe UI at 13 px, panels with a soft shadow, a blue accent. The
+   first part of this file is the common controls (buttons, fields, panels, dialogs, the title
+   bar, menus, toasts); the rest is built from the same parts. */
+:root {
+  --canvas: #1d1d1d;
+  --bar: #1b1b1b;
+  --panel: #1c1c1c;
+  --panel-2: #222222;
+  --field: #262626;
+  --border: #353535;
+  --border-2: #2f2f2f;
+  --text: #dedede;
+  --text-dim: #969696;
+  --accent: #5b9dff;
+  --accent-rgb: 91 157 255;
+  --accent-hover: #74acff;
+  --accent-bg: #22324a;
+  --accent-border: #3c5f8f;
+  --accent-text: #cfe1ff;
+  --on-accent: #0d1b2e;
+  --link: #8fbcff;
+  --link-strong: #b9d5ff;
+  --danger: #ff6b5e;
+  --danger-text: #ff9d94;
+  --ok: #4cc38a;
+  --saving: #f2b544;
+  /* A highlight over words of the weekly notes (1.69). */
+  --hl-y: rgb(242 181 68 / 0.32);
+  --hl-g: rgb(76 195 138 / 0.28);
+  --hl-r: rgb(255 107 94 / 0.3);
+  /* How much of its colour a card of the weekly notes takes (1.70). */
+  --tint-k: 13%;
+  --warn-border: #8f6a3c;
+  --error-border: #8f3c3c;
+  /* The colour of the logo: the name and number of today. */
+  --brand: #4cc38a;
+  /* Consistency: weekly routines orange, monthly ones blue, as soft as the green (the
+     blue a little away from the blue of --accent). */
+  --cs-week: #df9758;
+  --cs-month: #64b1ef;
+  /* Health: a period day and a migraine day. */
+  --period: #ef5f6b;
+  --migraine: #a493ff;
+  /* Fitness: a colour for each kind of measure (checked for colour blindness in both looks); the
+     parts of a night are one hue, the stronger the deeper, and awake the one warm colour. */
+  --fit-sleep: #7c86f0;
+  --fit-deep: #5965dd;
+  --fit-light: #8d96f4;
+  --fit-rem: #bcc2fb;
+  --fit-awake: #c98a3a;
+  --fit-hrv: #1fa39a;
+  --fit-heart: #e5606b;
+  --fit-energy: #3f8fe0;
+  --fit-stress: #c98a3a;
+  --fit-move: #3fae74;
+  /* The names of the groups of What's new. */
+  --cl-new: #ff9a3d;
+  --cl-improved: var(--accent);
+  /* The text on a strong participation (Hosting, Active), and how much of its colour a tag name has. */
+  --role-text: #fff;
+  --tag-ink: 62%;
+  /* Shadows and dark veils (times --sk), and a light veil (--lift). */
+  --sk: 1;
+  --lift: 255 255 255;
+  /* The ink "white" and "grey" of the canvas (canvas/palette.ts). */
+  --ink-white: #ffffff;
+  --ink-grey: #9c9c9c;
+  --ink-yellow: #f4d35e;
+  /* A frame of a canvas, its line, and the words on a shape that is filled with its ink. */
+  --cv-frame: #2b2b2b;
+  --cv-frame-line: #3d3d3d;
+  --cv-on-ink: #1a1a1a;
+  --font: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  --bar-h: 36px;
+  --shadow-control: 0 1px 2px rgb(0 0 0 / calc(0.32 * var(--sk))), 0 3px 8px rgb(0 0 0 / calc(0.22 * var(--sk)));
+  --shadow-control-hover: 0 2px 4px rgb(0 0 0 / calc(0.34 * var(--sk))), 0 6px 16px rgb(0 0 0 / calc(0.28 * var(--sk)));
+  color-scheme: dark;
+}
+
+/* The greys written in the rules below: each is a variable, so the light look can give it
+   its own value. A new grey is written as one of these (or added here and below). */
+:root {
+  --g16: #161616;
+  --g1f: #1f1f1f;
+  --g22: #222222;
+  --g23: #232323;
+  --g26: #262626;
+  --g27: #272727;
+  --g29: #292929;
+  --g2a: #2a2a2a;
+  --g2b: #2b2b2b;
+  --g2c: #2c2c2c;
+  --g2e: #2e2e2e;
+  --g33: #333333;
+  --g34: #343434;
+  --g35: #353535;
+  --g3a: #3a3a3a;
+  --g44: #444444;
+  --g4a: #4a4a4a;
+  --g55: #555555;
+  --g5e: #5e5e5e;
+  --g66: #666666;
+  --g6a: #6a6a6a;
+  --g6f: #6f6f6f;
+  --g70: #707070;
+  --g77: #777777;
+  --g7a: #7a7a7a;
+  --g7c: #7c7c7c;
+  --g8a: #8a8a8a;
+  --g8c: #8c8c8c;
+  --g9a: #9a9a9a;
+  --ga0: #a0a0a0;
+  --ga8: #a8a8a8;
+  --gb4: #b4b4b4;
+  --gbc: #bcbcbc;
+  --gbd: #bdbdbd;
+  --gc4: #c4c4c4;
+  --gc9: #c9c9c9;
+  --gcf: #cfcfcf;
+  --gd6: #d6d6d6;
+  --ge4: #e4e4e4;
+  --gf2: #f2f2f2;
+  --gf4: #f4f4f4;
+  --gff: #ffffff;
+}
+
+/* ------------------------------------------------------------ the light look
+   Settings, Appearance (1.58; lib/look.ts sets data-theme on <html>, also for System): the warm
+   greys of Claude's light look (a cream page, white panels, near-black text) and its clay
+   accent. The greys of the dark look turn around: a darker grey there is a lighter one here. */
+:root[data-theme='light'] {
+  --canvas: #fdfcfa;
+  --bar: #f3f1ea;
+  --panel: #ffffff;
+  --panel-2: #faf9f5;
+  --field: #ffffff;
+  --border: #e0ded6;
+  --border-2: #eae8e0;
+  --text: #141413;
+  --text-dim: #73726c;
+  --accent: #c6613f;
+  --accent-rgb: 198 97 63;
+  --accent-hover: #b0532f;
+  --accent-bg: #f7e6de;
+  --accent-border: #e2a58c;
+  --accent-text: #9a4426;
+  --on-accent: #ffffff;
+  --link: #b5532f;
+  --link-strong: #8f3a1c;
+  --danger: #b53333;
+  --danger-text: #b53333;
+  --ok: #2e8c5f;
+  --saving: #c98a0b;
+  --hl-y: rgb(242 181 68 / 0.45);
+  --hl-g: rgb(46 140 95 / 0.22);
+  --hl-r: rgb(181 51 51 / 0.18);
+  --tint-k: 12%;
+  --warn-border: #e3c08f;
+  --error-border: #e3a3a3;
+  --brand: #2e8c5f;
+  --cs-week: #b6753b;
+  --cs-month: #407eaf;
+  --period: #cc3d4b;
+  --migraine: #6a52d4;
+  --fit-sleep: #5a62d6;
+  --fit-deep: #3f48bd;
+  --fit-light: #7f87e6;
+  --fit-rem: #b3b8f2;
+  --fit-awake: #b87718;
+  --fit-hrv: #008a78;
+  --fit-heart: #cc3d4b;
+  --fit-energy: #2477c9;
+  --fit-stress: #b87718;
+  --fit-move: #2e8c5f;
+  --cl-new: #c25a0e;
+  --cl-improved: #2b74c8;
+  --role-text: #141413;
+  --tag-ink: 50%;
+  --sk: 0.45;
+  --lift: 0 0 0;
+  --ink-white: #262624;
+  --ink-grey: #8a8984;
+  --ink-yellow: #c39a12;
+  --cv-frame: #f3f1ea;
+  --cv-frame-line: #dedbd0;
+  --cv-on-ink: #ffffff;
+  color-scheme: light;
+  --g16: #ffffff;
+  --g1f: #fcfbf8;
+  --g22: #faf9f5;
+  --g23: #f9f8f3;
+  --g26: #f5f4ed;
+  --g27: #f4f3ec;
+  --g29: #f2f1ea;
+  --g2a: #f2f0e8;
+  --g2b: #f1efe7;
+  --g2c: #f0eee6;
+  --g2e: #eeece3;
+  --g33: #e8e6dc;
+  --g34: #e7e5db;
+  --g35: #e6e4da;
+  --g3a: #e0ded4;
+  --g44: #d6d4ca;
+  --g4a: #cfcdc3;
+  --g55: #c2c0b7;
+  --g5e: #b7b5ad;
+  --g66: #aeaca3;
+  --g6a: #a9a79f;
+  --g6f: #a3a199;
+  --g70: #a2a098;
+  --g77: #9a9891;
+  --g7a: #97958e;
+  --g7c: #95938c;
+  --g8a: #85847d;
+  --g8c: #83827b;
+  --g9a: #73726c;
+  --ga0: #6d6c66;
+  --ga8: #66655f;
+  --gb4: #5a5953;
+  --gbc: #52514c;
+  --gbd: #51504b;
+  --gc4: #4a4944;
+  --gc9: #43423e;
+  --gcf: #3b3a36;
+  --gd6: #31312e;
+  --ge4: #232321;
+  --gf2: #1b1b1a;
+  --gf4: #1a1a19;
+  --gff: #141413;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  background: var(--panel-2);
+  color: var(--text);
+  font-family: var(--font);
+  font-size: 13px;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+}
+
+input,
+select,
+textarea {
+  font: inherit;
+  color: var(--text);
+}
+
+a {
+  color: var(--link);
+}
+
+h1,
+h2,
+h3,
+p,
+ul {
+  margin: 0;
+}
+
+ul {
+  padding: 0;
+  list-style: none;
+}
+
+.dim {
+  color: var(--text-dim);
+}
+
+.grow {
+  flex: 1;
+}
+
+/* No text of the page is picked by a drag, a double click or a held finger (a
+   drag over cards picked the words of their titles): Bento is an app, not a page to read. Only
+   in a field, where it is typed, and where it is said so (.selectable: a place to copy, What's
+   new). Where things can be picked, a drag draws a frame over them instead (lib/marquee.ts). */
+body {
+  -webkit-user-select: none;
+  user-select: none;
+}
+input,
+textarea,
+[contenteditable='true'],
+.selectable {
+  -webkit-user-select: text;
+  user-select: text;
+}
+
+/* Thin dark scrollbars, only when a list is longer than its box (as in the panels). */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--g4a) transparent;
+}
+
+/* ------------------------------------------------------------ common controls */
+
+.btn {
+  height: 32px;
+  padding: 0 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--panel);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+  text-decoration: none;
+  color: var(--text);
+  box-shadow: var(--shadow-control);
+  transition:
+    background 0.15s ease,
+    box-shadow 0.2s ease;
+}
+.btn:hover:not(:disabled) {
+  background: var(--g2a);
+  box-shadow: var(--shadow-control-hover);
+}
+.btn.primary {
+  border: 0;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-weight: 600;
+}
+.btn.primary:hover:not(:disabled) {
+  background: var(--accent-hover);
+}
+.btn:disabled {
+  opacity: 0.5;
+  cursor: default;
+  box-shadow: none;
+}
+
+.icon-btn {
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--gd6);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex: none;
+}
+.icon-btn:hover {
+  background: var(--g2c);
+}
+.icon-btn.active {
+  background: var(--accent-bg);
+  color: var(--accent-text);
+}
+.icon-btn:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.field {
+  height: 34px;
+  border-radius: 8px;
+  border: 1px solid var(--g3a);
+  background: var(--field);
+  padding: 0 10px;
+  width: 100%;
+  min-width: 0;
+  box-shadow: var(--shadow-control);
+}
+.field:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow:
+    0 0 0 3px rgb(var(--accent-rgb) / 0.16),
+    var(--shadow-control);
+}
+
+.panel {
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--panel);
+  box-shadow: 0 8px 24px rgb(0 0 0 / calc(0.35 * var(--sk)));
+}
+
+:is(button, a, input, select, textarea, [tabindex]):focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+kbd {
+  display: inline-block;
+  min-width: 18px;
+  padding: 3px 5px;
+  border: 1px solid var(--border);
+  border-bottom-width: 2px;
+  border-radius: 4px;
+  background: var(--panel-2);
+  color: var(--text);
+  font-family: var(--font);
+  font-size: 11px;
+  line-height: 1;
+  text-align: center;
+}
+
+/* A switch (1.61):
+   the frame of a segmented choice (.seg.small), with its picked part sliding from
+   left to right, and a tick in it when on. It is an <input type="checkbox" class="switch">:
+   ::before is the part that slides, ::after the tick. --sw-k is the width of that part. */
+.switch {
+  --sw-h: 30px;
+  --sw-k: 26px;
+  appearance: none;
+  -webkit-appearance: none;
+  position: relative;
+  flex: none;
+  width: calc(2 * var(--sw-k) + 6px);
+  height: var(--sw-h);
+  margin: 0;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--panel);
+  cursor: pointer;
+  transition: border-color 0.15s ease;
+}
+.switch::before,
+.switch::after {
+  content: '';
+  position: absolute;
+  left: 2px;
+  top: 2px;
+  width: var(--sw-k);
+  height: calc(var(--sw-h) - 6px);
+  border-radius: 6px;
+}
+.switch::before {
+  background: var(--g26);
+  box-shadow: inset 0 0 0 1px var(--border);
+  transition:
+    background 0.15s ease,
+    box-shadow 0.15s ease;
+}
+.switch::after {
+  background: var(--accent-text);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5.5 12.5l4 4 9-9'/%3E%3C/svg%3E") center / 14px no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5.5 12.5l4 4 9-9'/%3E%3C/svg%3E") center / 14px no-repeat;
+  opacity: 0;
+  transition: opacity 0.15s ease;
+}
+.switch:hover:not(:disabled)::before {
+  background: var(--g2c);
+}
+.switch:checked::before,
+.switch:checked::after {
+  translate: var(--sw-k) 0;
+}
+.switch:checked::before,
+.switch:checked:hover:not(:disabled)::before {
+  background: var(--accent-bg);
+  box-shadow: none;
+}
+.switch:checked::after {
+  opacity: 1;
+}
+/* The part slides with the spring (Accessibility, Motion); without motion it is there at once. */
+:root[data-motion] .switch::before,
+:root[data-motion] .switch::after {
+  transition:
+    translate 0.45s var(--m-spring),
+    background 0.15s ease,
+    box-shadow 0.15s ease,
+    opacity 0.15s ease;
+}
+/* On a phone as high as a finger needs. */
+.is-mobile .switch {
+  --sw-h: 32px;
+  --sw-k: 28px;
+}
+
+/* ------------------------------------------------------------ menus */
+
+.menu {
+  position: fixed;
+  min-width: 220px;
+  padding: 4px;
+  z-index: 150; /* over a dialog (100) */
+  display: flex;
+  flex-direction: column;
+  border-radius: 8px;
+}
+.menu button {
+  display: flex;
+  align-items: center;
+  height: 28px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+  gap: 10px;
+  flex: none;
+}
+.menu button:hover:not(:disabled),
+.menu button.open {
+  background: var(--g33);
+}
+.menu button.active {
+  background: var(--accent-bg);
+  color: var(--accent-text);
+}
+.menu button .label {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.menu button .key {
+  flex: none;
+  margin-left: 14px;
+  color: var(--text-dim);
+  font-size: 12px;
+  white-space: nowrap;
+}
+.menu button .key + svg {
+  margin-left: -4px;
+  color: var(--text-dim);
+}
+/* The line between two groups of a menu, the same in every menu (1.78).
+   A border, not a box 1 px high: Windows at 150% makes 1 px 1.5 pixels of the screen,
+   and a box is rounded to 1 or 2 of them by where it falls; a border is always one pixel. Every
+   line in a menu is this one (also above the month of a date field: .dp-inline). */
+.menu .sep {
+  height: 0;
+  margin: 4px 6px;
+  border-top: 1px solid var(--border);
+  flex: none;
+}
+.menu button svg {
+  flex: none;
+}
+/* The first row of a part of a menu (Tag, Repeat, Move to date): back to the menu. */
+.menu button.menu-back {
+  gap: 6px;
+  padding-left: 6px;
+  color: var(--text-dim);
+  font-size: 12px;
+}
+.menu button.menu-back:hover {
+  color: var(--text);
+}
+.menu button.danger:hover:not(:disabled) {
+  background: rgba(255, 90, 78, 0.16);
+  color: var(--danger-text);
+}
+/* A choice that cannot be picked here (an event of a Google calendar): darker. */
+.menu button:disabled {
+  opacity: 0.36;
+  cursor: default;
+}
+/* The menus of rows grow with their rows (Floating with grow): the words of a choice are never
+   cut (1.55). Only where the window is too narrow does what stands
+   at the right give way. */
+.item-menu button .label {
+  flex: 1 0 auto;
+}
+.item-menu .key {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.item-menu .tag-key {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: color-mix(in srgb, var(--c, var(--g8a)) var(--tag-ink), var(--gf2));
+}
+.item-menu .menu-back + .tag-search {
+  margin-top: 2px;
+}
+/* A number set in a menu: its name and what it is now, as a row, and the slider under them. */
+.menu-slide {
+  display: flex;
+  flex-direction: column;
+  padding: 0 10px 4px;
+}
+.menu-slide-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 28px;
+}
+.menu-slide .label {
+  flex: 1 0 auto;
+}
+/* (As wide as its longest text, so the menu keeps its width while the slider moves.) */
+.menu-slide .key {
+  min-width: 106px;
+  margin-left: 14px;
+  color: var(--text-dim);
+  font-size: 12px;
+  text-align: right;
+}
+/* A slider: a thin line, full up to the round handle (--at: 0 to 1). */
+.slider {
+  --knob: 16px;
+  appearance: none;
+  width: 100%;
+  height: 24px;
+  margin: 0;
+  background: none;
+  cursor: pointer;
+}
+.slider::-webkit-slider-runnable-track {
+  height: 4px;
+  border-radius: 2px;
+  background: linear-gradient(to right, var(--accent) calc(var(--knob) / 2 + (100% - var(--knob)) * var(--at)), var(--slide-off, var(--g44)) 0);
+}
+.slider::-webkit-slider-thumb {
+  appearance: none;
+  width: var(--knob);
+  height: var(--knob);
+  margin-top: calc(2px - var(--knob) / 2);
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 0 3px var(--panel);
+}
+.slider:focus-visible {
+  outline: none;
+}
+.slider:focus-visible::-webkit-slider-thumb {
+  box-shadow:
+    0 0 0 3px var(--panel),
+    0 0 0 5px rgb(var(--accent-rgb) / 0.5);
+}
+@media (hover: none) {
+  .slider {
+    --knob: 22px;
+    height: 38px;
+  }
+}
+.menu-empty {
+  padding: 8px 10px;
+  color: var(--text-dim);
+}
+
+/* A small form inside a menu (move to a date, a custom repeat). Its controls look as they do
+   on a page: the rules of the rows of a menu (.menu button) do not reach them. */
+.menu-form {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 6px;
+}
+/* As far from the row above as in a menu (the form's 6 px less 2), the room of the form under it. */
+.menu-form .sep {
+  margin: -2px 0 -2px;
+}
+.menu-title,
+.menu-label {
+  color: var(--text-dim);
+  font-size: 12px;
+}
+.menu-label {
+  flex: none;
+  width: 36px;
+}
+.menu-form .form-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 0;
+}
+.menu-form .form-row.end {
+  justify-content: space-between;
+}
+.menu-form .form-row .field {
+  flex: 1;
+  height: 30px;
+  box-shadow: none;
+}
+.menu-form .form-row .field.num {
+  flex: none;
+  width: 58px;
+}
+.menu .menu-form .btn {
+  height: 30px;
+  padding: 0 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--panel);
+  gap: 6px;
+}
+.menu .menu-form .btn:hover:not(:disabled) {
+  background: var(--g2a);
+}
+.menu .menu-form .btn.primary {
+  border: 0;
+  background: var(--accent);
+  color: var(--on-accent);
+}
+.menu .menu-form .btn.primary:hover:not(:disabled) {
+  background: var(--accent-hover);
+}
+/* Days, weeks or months, and the days of the week of a repeat: segmented choices in the menu
+   (1.63; until then a drop list of Windows and round letters). The rules of a row of a menu must
+   not reach their buttons. */
+.menu .menu-form .seg.small {
+  flex: none;
+}
+.menu .menu-form .seg.small .wd {
+  justify-content: center;
+  gap: 0;
+}
+.menu .menu-form .seg.small .wd.day {
+  width: 26px;
+  padding: 0;
+}
+.menu .menu-form .seg.small .wd:hover:not(.active) {
+  background: var(--g26);
+  color: var(--text);
+}
+/* Under a finger as high as a finger needs (a menu hangs from <body>, outside .is-mobile). */
+@media (max-width: 760px), (hover: none) {
+  .menu .menu-form .seg.small .wd {
+    height: 32px;
+  }
+  .menu .menu-form .seg.small .wd.day {
+    width: 30px;
+  }
+}
+.menu-form .weekdays {
+  gap: 3px;
+}
+/* How many tasks the menu is for. */
+.menu-count {
+  padding: 4px 10px 5px;
+}
+
+/* A month to pick a day from (components/DateField.tsx): under a date field, or in the menu of
+   a task. Its buttons are not rows of a menu: the rules of .menu button do not reach them. */
+.dp {
+  padding: 6px;
+  user-select: none;
+}
+.dp-head {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 0 0 6px 6px;
+}
+.dp-month {
+  flex: 1;
+  font-weight: 600;
+}
+.menu .dp .dp-nav {
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  justify-content: center;
+  border-radius: 6px;
+  color: var(--text-dim);
+}
+.menu .dp .dp-nav:hover {
+  color: var(--text);
+}
+.dp-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 2px 0;
+  justify-items: center;
+}
+.dp-wd {
+  height: 22px;
+  font-size: 11px;
+  line-height: 22px;
+  color: var(--text-dim);
+}
+.menu .dp .dp-day {
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  justify-content: center;
+  border-radius: 50%;
+  font-variant-numeric: tabular-nums;
+}
+.menu .dp .dp-day.out {
+  color: var(--g6f);
+}
+.menu .dp .dp-day.today {
+  color: var(--accent);
+  font-weight: 600;
+  box-shadow: inset 0 0 0 1px var(--accent-border);
+}
+.menu .dp .dp-day.on {
+  background: var(--accent);
+  color: var(--on-accent);
+  font-weight: 600;
+  box-shadow: none;
+}
+.menu .dp .dp-day:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+.dp-foot {
+  display: flex;
+  align-items: center;
+  padding-top: 6px;
+}
+.menu .dp .dp-link {
+  height: 26px;
+  padding: 0 8px;
+  border-radius: 6px;
+  color: var(--link);
+  font-size: 12px;
+}
+.menu .dp .dp-link:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.menu.date-pop {
+  padding: 2px;
+}
+/* The month of a date field inside a menu: under the row of the field, in the menu itself. */
+.menu-form .form-row {
+  flex-wrap: wrap;
+}
+/* As wide as the menu inside its padding: the row and the 6 px of the form at each side (until
+   1.78 it was 12 px short at the right, so its line and the month stood off the middle). */
+.dp-inline {
+  position: relative;
+  flex: 0 0 calc(100% + 12px);
+  margin: 0 -6px -6px;
+}
+/* The line of a menu (.menu .sep): as thin, and as far from the sides. */
+.dp-inline::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 6px;
+  right: 6px;
+  border-top: 1px solid var(--border);
+}
+.date-field {
+  font-variant-numeric: tabular-nums;
+}
+.menu-form .weekdays .menu-label {
+  margin-right: 3px;
+}
+.repeat-menu .key {
+  max-width: 130px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ------------------------------------------------------------ dialogs */
+
+.dialog-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgb(0 0 0 / calc(0.55 * var(--sk)));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 100;
+  /* Room around it that grows with the window. */
+  padding: max(16px, calc(7vh / var(--zoom, 1))) max(16px, calc(5vw / var(--zoom, 1)));
+}
+.dialog {
+  width: min(460px, 100%);
+  max-height: 100%;
+  padding: 24px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--g1f);
+  box-shadow: 0 16px 40px rgb(0 0 0 / calc(0.5 * var(--sk)));
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.dialog.wide {
+  width: min(680px, 100%);
+}
+/* What's new: as wide as the window lets it, so its lines stand in columns. */
+.dialog.news {
+  width: min(1180px, 100%);
+  padding: 26px 30px;
+}
+.is-mobile .dialog.news {
+  padding: 20px 18px;
+}
+.dialog-head {
+  display: flex;
+  align-items: center;
+  margin: -6px -8px -4px 0;
+}
+.dialog h2 {
+  flex: 1;
+  font-size: 18px;
+  font-weight: 600;
+}
+.dialog p {
+  line-height: 1.5;
+}
+.dialog .actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}
+/* A change of one repeat of an event (src/plugins/calendar/RepeatDialog.tsx): three choices, one under the
+   other, the date or a few words at their right. */
+.repeat-choices {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.repeat-choices .btn {
+  justify-content: space-between;
+  height: 40px;
+  padding: 0 14px;
+}
+.repeat-choices .btn .dim {
+  font-size: 12px;
+}
+.dialog-scroll {
+  overflow-y: auto;
+  margin-right: -12px;
+  padding-right: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+/* What's new: the change log, in its groups. */
+.cl-section h3 {
+  font-size: 14px;
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+/* The groups of a day stand next to each other where there is room: three columns of one width,
+   each group in its own (1.37; until then a day with two groups spread them). */
+.cl-groups {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px 32px;
+  align-items: start;
+}
+.cl-group {
+  min-width: 0;
+  grid-row: 1;
+}
+.cl-g-new {
+  grid-column: 1;
+}
+.cl-g-improved {
+  grid-column: 2;
+}
+.cl-g-fixed {
+  grid-column: 3;
+}
+/* A narrow window: one group under the other. */
+@media (max-width: 860px) {
+  .cl-groups {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .cl-group {
+    grid-column: 1;
+    grid-row: auto;
+  }
+}
+/* The name of a group, and a line in its colour to the end of the column. */
+.cl-label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 11px;
+  /* Bolder, and a thicker line (1.37). */
+  font-weight: 800;
+  letter-spacing: 0.07em;
+  color: var(--cl-new);
+  margin-bottom: 4px;
+}
+.cl-label::after {
+  content: '';
+  flex: 1;
+  height: 2.5px;
+  border-radius: 2px;
+  background: currentColor;
+  opacity: 0.8;
+}
+.cl-label.cl-improved {
+  color: var(--cl-improved);
+}
+.cl-label.cl-fixed {
+  color: var(--ok);
+}
+.cl-group li {
+  break-inside: avoid;
+  padding: 3px 0;
+  line-height: 1.45;
+  color: var(--gc4);
+}
+.cl-group strong {
+  color: var(--text);
+}
+/* A line only for the desktop or only for Android: a small screen or phone after its version
+   (1.48). */
+.cl-pf {
+  display: inline-block;
+  vertical-align: -2.5px;
+  color: var(--text-dim);
+}
+.cl-pf svg {
+  display: block;
+}
+.cl-version {
+  display: inline-block;
+  padding: 0 5px;
+  border-radius: 4px;
+  background: var(--field);
+  color: var(--text-dim);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ------------------------------------------------------------ title bar */
+
+.app {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+.titlebar {
+  flex: none;
+  height: var(--bar-h);
+  border-bottom: 1px solid var(--border-2);
+  background: var(--bar);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  z-index: 20;
+  user-select: none;
+  /* In an installed app window (window controls overlay): the bar is the window title bar. */
+  padding-left: max(3px, env(titlebar-area-x, 0px));
+  -webkit-app-region: drag;
+}
+.titlebar button {
+  -webkit-app-region: no-drag;
+}
+/* The page that shows says its name in the title bar, as the tab of its window. (In a browser,
+   whose own tab it is in, only its words.) */
+.win-tab {
+  flex: 0 1 206px;
+  min-width: 0;
+  height: 31px;
+  margin: 0 0 -1px 5px;
+  align-self: flex-end;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 0 12px 0 10px;
+  border: 1px solid var(--border-2);
+  border-bottom: 0;
+  border-radius: 8px 8px 0 0;
+  background: var(--panel-2);
+  font-size: 12.5px;
+  font-weight: 400;
+}
+.win-tab.plain {
+  flex: 0 1 auto;
+  height: 30px;
+  margin: 0;
+  padding: 0;
+  align-self: center;
+  border: 0;
+  background: none;
+  font-weight: 600;
+}
+.win-tab > svg {
+  flex: none;
+}
+.win-tab > span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.win-tab .cv-lock {
+  margin-left: 6px;
+  vertical-align: -1px;
+}
+/* The tabs of a window (components/Tabs.tsx). */
+.strip {
+  position: relative;
+  flex: 0 1 auto;
+  min-width: 0;
+  align-self: stretch;
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+  margin-left: 5px;
+}
+.tab {
+  position: relative;
+  flex: 0 1 206px;
+  width: 206px;
+  min-width: 46px;
+  height: 30px;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 0 5px 0 10px;
+  border: 1px solid transparent;
+  border-bottom: 0;
+  border-radius: 8px 8px 0 0;
+  color: var(--text-dim);
+  font-size: 12.5px;
+  cursor: default;
+  touch-action: none;
+}
+.tab > svg {
+  flex: none;
+}
+.tab > :is(h1, span) {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  font: inherit;
+  letter-spacing: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.tab:hover {
+  background: var(--g23);
+  color: var(--text);
+}
+.tab.on {
+  height: 31px;
+  margin-bottom: -1px;
+  background: var(--panel-2);
+  border-color: var(--border-2);
+  color: var(--text);
+}
+.tab .cv-lock {
+  margin-left: 6px;
+  vertical-align: -1px;
+}
+.tab .icon-btn {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  color: inherit;
+  opacity: 0;
+}
+.tab:is(:hover, .on) .icon-btn,
+.tab .icon-btn:focus-visible {
+  opacity: 0.8;
+}
+.tab .icon-btn:hover {
+  opacity: 1;
+}
+.tab.lift {
+  opacity: 0.35;
+}
+/* Three letters or fewer would show: every tab is its icon. */
+.strip.mini {
+  overflow: auto hidden;
+  scrollbar-width: none;
+}
+.strip.mini .tab {
+  flex: 0 1 38px;
+  width: 38px;
+  min-width: 28px;
+  padding: 0;
+  justify-content: center;
+}
+.strip.mini .tab > :is(h1, span, .icon-btn) {
+  display: none;
+}
+/* Where a dragged tab lands. */
+.tab-mark {
+  position: absolute;
+  top: 7px;
+  bottom: 3px;
+  width: 2px;
+  margin-left: -1px;
+  border-radius: 2px;
+  background: var(--accent);
+  pointer-events: none;
+}
+/* (As dark as the text of the tabs next to it.) */
+.icon-btn.quiet.tab-plus {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  color: var(--text-dim);
+}
+.icon-btn.quiet.tab-plus:is(:hover, .active) {
+  color: var(--text);
+}
+/* The card that follows the pointer (lib/tabMove.ts; outside of the window: desktop/offline/ghost.html). */
+.tab-ghost {
+  position: fixed;
+  z-index: 190;
+  max-width: 208px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--panel);
+  box-shadow: 0 6px 18px rgb(0 0 0 / calc(0.4 * var(--sk)));
+  font-size: 12.5px;
+  pointer-events: none;
+}
+.tab-ghost > span {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 11px 0 9px;
+}
+.tab-ghost svg {
+  flex: none;
+}
+.tab-ghost b {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 600;
+}
+.tab-ghost small {
+  display: block;
+  padding: 1px 11px 6px 31px;
+  color: var(--text-dim);
+  font-size: 11.5px;
+}
+.tab-ghost small:empty {
+  padding: 0 0 6px;
+}
+/* The buttons of the frame around the pages (the menu, the pin): nothing under the pointer but
+   the icon itself, which moves. */
+.icon-btn.quiet,
+.icon-btn.quiet:hover:not(:disabled),
+.icon-btn.quiet.active {
+  background: none;
+}
+.icon-btn.quiet:hover {
+  color: var(--text);
+}
+.icon-btn.quiet.active {
+  color: var(--accent-text);
+}
+/* (Pinned or not must show at a glance.) */
+.icon-btn.quiet.pin-btn.active {
+  color: var(--link);
+}
+/* The three lines: the middle one gives way, and stays so while the sidebar is open. */
+[data-icon='menu'] .m2 {
+  transform-origin: 4px 12px;
+}
+:is(.icon-btn:hover, .icon-btn.active) > [data-icon='menu'] .m2 {
+  transform: scaleX(0.62);
+}
+/* The Windows app: no Windows title bar, the page moves the window and draws its buttons. */
+.titlebar.desktop {
+  -webkit-app-region: none;
+}
+.winbtns {
+  display: flex;
+  align-self: stretch;
+}
+.winbtn {
+  width: 46px;
+  border: 0;
+  background: transparent;
+  color: var(--gcf);
+  display: grid;
+  place-items: center;
+}
+.winbtn:hover {
+  background: var(--g33);
+}
+.winbtn.close:hover {
+  background: #c42b1c;
+  color: #fff;
+}
+
+/* The save state: a dot, its text is its tip. The box is larger than the dot, so it is easy to
+   point at. It sits at the foot of the sidebar, between Settings and the pin. */
+.status-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  display: inline-block;
+  flex: none;
+  transition: background 0.2s ease;
+}
+.save-state {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  display: grid;
+  place-items: center;
+  border-radius: 6px;
+  outline: none;
+  cursor: default;
+}
+.sidebar-foot {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+.sidebar-foot > .nav-item {
+  flex: 1;
+  width: auto;
+  min-width: 0;
+}
+.sidebar-foot .pin-btn {
+  width: 28px;
+  height: 28px;
+}
+.save-state:focus-visible {
+  box-shadow: 0 0 0 2px var(--accent);
+}
+.save-state.saved .status-dot {
+  background: var(--ok);
+}
+.save-state.saving .status-dot {
+  background: var(--saving);
+}
+.save-state.failed .status-dot {
+  background: var(--danger);
+}
+/* The tips of Bento (lib/tips.ts): the text of a `title`, in a small panel in the look of the
+   menus. The tip of the browser or of Windows shows nowhere. */
+.tip {
+  position: fixed;
+  z-index: 200;
+  width: max-content;
+  max-width: min(320px, calc(100vw / var(--zoom, 1) - 16px));
+  padding: 5px 9px;
+  border-radius: 8px;
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--text);
+  white-space: normal;
+  overflow-wrap: anywhere;
+  pointer-events: none;
+  transform-origin: top center;
+}
+.tip[data-side='above'] {
+  transform-origin: bottom center;
+}
+
+/* The update pop-up: bottom centre, above everything, in the look of the other panels. */
+/* "Check for updates" while the pop-up shows: its frame lights up for a moment (and it hops,
+   motion.css). */
+@keyframes update-flash {
+  35% {
+    border-color: var(--accent);
+    box-shadow:
+      0 0 0 2px var(--accent),
+      0 10px 34px rgb(var(--accent-rgb) / 0.4);
+  }
+}
+.update-pop.nudged {
+  animation: update-flash 0.9s ease;
+}
+.update-pop {
+  position: fixed;
+  left: 50%;
+  bottom: 24px;
+  transform: translateX(-50%);
+  z-index: 70;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: max-content;
+  max-width: calc(100vw / var(--zoom, 1) - 32px);
+  padding: 8px 8px 8px 12px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--panel);
+  box-shadow: 0 8px 24px rgb(0 0 0 / calc(0.45 * var(--sk)));
+}
+.update-icon {
+  display: grid;
+  color: var(--accent);
+}
+.btn.update {
+  height: 28px;
+  border-color: var(--accent-border);
+  background: var(--accent-bg);
+  color: var(--accent-text);
+  font-weight: 600;
+}
+.btn.update:hover:not(:disabled) {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+.update-later {
+  width: 28px;
+  height: 28px;
+}
+/* The offer to download the Windows app: bottom right, in the look of the update pop-up. */
+.desk-pop {
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+  z-index: 65;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  max-width: calc(100vw / var(--zoom, 1) - 32px);
+  padding: 10px 8px 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--panel);
+  box-shadow: 0 8px 24px rgb(0 0 0 / calc(0.45 * var(--sk)));
+}
+.desk-pop .logo {
+  flex: none;
+  border-radius: 8px;
+}
+.desk-text,
+.set-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.set-text {
+  flex: 1 1 260px;
+}
+
+/* Banners and toasts. */
+.banner {
+  margin: 0 16px 10px;
+  padding: 8px 8px 8px 14px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex: none;
+}
+.banner span {
+  flex: 1;
+}
+.banner.warn {
+  border-color: var(--warn-border);
+}
+.toasts {
+  position: fixed;
+  left: 50%;
+  bottom: 24px;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  z-index: 80;
+  align-items: center;
+  pointer-events: none;
+}
+.toast {
+  padding: 10px 14px;
+  pointer-events: auto;
+  max-width: min(560px, calc(100vw / var(--zoom, 1) - 32px));
+}
+/* (Not over the foot of the open sidebar: a tap on the save dot is told here.) */
+.app:has(.sidebar.over.open) .toasts {
+  bottom: 84px;
+}
+/* A reminder that is told in Bento (lib/notify.ts): with a bell, until its time or a click. */
+.toast.tell {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+}
+.toast.tell svg {
+  flex: none;
+}
+.toast.error {
+  border-color: var(--error-border);
+}
+/* With a button at its end (Reopen). */
+.toast.act {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 8px 8px 14px;
+}
+.toast.act .btn {
+  height: 26px;
+  padding: 0 10px;
+  font-size: 12px;
+}
+
+/* ------------------------------------------------------------ shell: sidebar and page */
+
+.shell {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  position: relative;
+}
+.menu-btn {
+  flex: none;
+}
+/* The sidebar opens over the page from the menu button; a pick in it, a click next to it or
+   Escape puts it away. Pinned it stands next to the page. */
+.sidebar.over {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  z-index: 41;
+  width: 220px;
+  box-shadow: 10px 0 34px rgb(0 0 0 / calc(0.5 * var(--sk)));
+  translate: -105% 0;
+  visibility: hidden;
+}
+.sidebar.over.open {
+  translate: 0 0;
+  visibility: visible;
+}
+/* Under a finger: wider, and rows as high as a finger needs. */
+.sidebar.over.touch {
+  width: min(286px, calc(100vw / var(--zoom, 1) - 48px));
+  padding: 12px 10px calc(12px + env(safe-area-inset-bottom, 0px));
+}
+.sidebar.touch .nav-item {
+  height: 44px;
+  gap: 14px;
+  padding: 0 12px;
+  border-radius: 9px;
+  font-size: 14.5px;
+}
+/* (A phone on its side.) */
+@media (max-height: 500px) {
+  .sidebar.touch .nav-item {
+    height: 38px;
+  }
+}
+.sidebar.touch .nav-row > .nav-item {
+  padding-right: 48px;
+}
+.sidebar.touch .nav-mark {
+  right: 12px;
+}
+.sidebar.touch .nav-mark .icon-btn {
+  width: 24px;
+  height: 24px;
+}
+.sidebar.touch .nav-mark .icon-btn::after {
+  inset: -10px;
+}
+.sidebar.touch .sidebar-foot {
+  padding-right: 8px;
+}
+.sidebar.touch .save-state {
+  position: relative;
+}
+.sidebar.touch .save-state::after {
+  content: '';
+  position: absolute;
+  inset: -11px;
+}
+.drawer-back {
+  position: absolute;
+  inset: 0;
+  z-index: 40;
+  background: rgb(0 0 0 / calc(0.38 * var(--sk)));
+  opacity: 0;
+  pointer-events: none;
+}
+.drawer-back.open {
+  opacity: 1;
+  pointer-events: auto;
+}
+.sidebar {
+  flex: none;
+  width: 200px;
+  padding: 10px 8px;
+  border-right: 1px solid var(--border-2);
+  background: var(--bar);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  user-select: none;
+}
+.nav {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 1;
+  /* (A low window, a phone on its side: the tabs scroll, Settings stays in view.) */
+  min-height: 0;
+  overflow-y: auto;
+  /* (Room for the ring of the focus.) */
+  margin: -3px;
+  padding: 3px;
+}
+.nav > * {
+  flex: none;
+}
+/* A row of the sidebar: the list row of the panels. */
+.nav-item {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  height: 34px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--gc9);
+  text-align: left;
+  cursor: pointer;
+  width: 100%;
+}
+.nav-item:hover {
+  background: var(--g2a);
+}
+.nav-item.active {
+  background: var(--accent-bg);
+  color: var(--accent-text);
+}
+.nav-item svg {
+  flex: none;
+}
+
+.main {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  padding-top: 12px;
+  background: var(--panel-2);
+}
+/* The first line of a page: the month (or what the page puts there), and at the right end its
+   buttons and the arrows of its week. They stand at the same place on every page, also where the
+   page has a first line of its own (Notes: over the end of the heading of the weekly notes). */
+.page-line {
+  flex: none;
+  height: 36px;
+  margin: 0 16px 4px;
+  padding: 0 6px 0 2px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+/* (Nothing in it: a page without a week and without buttons.) */
+.page-line:not(:has(> * > *)) {
+  display: none;
+}
+.page-line.own {
+  position: absolute;
+  right: 16px;
+  top: 13px;
+  z-index: 13;
+  height: 34px;
+  margin: 0;
+}
+.page-line-lead {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.page-line-end {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+.page-line-end .icon-btn {
+  width: 28px;
+  height: 28px;
+}
+.page-line-end > .seg {
+  margin-right: 8px;
+}
+@media (pointer: coarse) {
+  .page-line-end .icon-btn {
+    width: 38px;
+    height: 34px;
+  }
+}
+/* A phone: one bar at the top. Both sides have the room of two buttons (three where the page has
+   a lock), always: the title stands in the middle, at the same place on every page. */
+.phone-bar {
+  --side: 76px;
+  flex: none;
+  height: 48px;
+  display: grid;
+  grid-template-columns: var(--side) minmax(0, 1fr) var(--side);
+  align-items: center;
+  padding: 0 4px;
+  border-bottom: 1px solid var(--border-2);
+  background: var(--bar);
+  user-select: none;
+}
+.phone-bar:has(.phone-bar-side.end > .icon-btn ~ .week-nav) {
+  --side: 110px;
+}
+.phone-bar h1 {
+  font-size: 15.5px;
+  font-weight: 600;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-variant-numeric: tabular-nums;
+}
+.phone-bar-side {
+  display: flex;
+  align-items: center;
+}
+.phone-bar-side.end {
+  justify-content: flex-end;
+}
+.has-bar .main {
+  padding-top: 10px;
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+.week-nav {
+  display: flex;
+  gap: 2px;
+}
+/* What a page says after its name in the title, after a dot; a page that says nothing has none. */
+.head-more:not(:empty)::before {
+  content: '·';
+  margin: 0 0.35em;
+}
+/* The page has the whole window (lib/app.ts: pageAlone; a canvas): what stands around it steps
+   aside. The title bar stays: it moves the window. */
+.page-alone :is(.page-line, .phone-bar) {
+  display: none;
+}
+.page-alone .main {
+  padding: 0;
+}
+/* A canvas that is open: at the left the way back to the canvases, then its name, which opens its
+   menu, and the lock after it. (On a phone the name is in the title. The rest of its styles come
+   with its page: plugins/canvas/canvas.css.) */
+.phone-bar h1:has(.cv-title, .cv-name-field) {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+}
+.head-more:has(.cv-title, .cv-name-field) {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+.cv-title {
+  min-width: 0;
+  max-width: 420px;
+  height: 32px;
+  margin: 0;
+  padding: 0 7px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.cv-title > span:first-child {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.cv-title > svg {
+  flex: none;
+  color: var(--text-dim);
+}
+.cv-title:hover,
+.cv-title.open {
+  background: var(--g2c);
+}
+.cv-lock {
+  flex: none;
+  display: inline-flex;
+  color: var(--text-dim);
+}
+.cv-back {
+  white-space: nowrap;
+}
+:is(.page-line, .phone-bar) .cv-name-field {
+  width: 260px;
+  max-width: 100%;
+}
+.page-line .cv-name-field {
+  max-width: 320px;
+}
+.is-mobile .cv-title {
+  gap: 4px;
+}
+
+.empty-state {
+  margin: 8px 16px 16px;
+  padding: 28px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  text-align: center;
+  color: var(--text-dim);
+  line-height: 1.5;
+}
+.empty-state p {
+  max-width: 460px;
+}
+
+/* ------------------------------------------------------------ tags: chips and dots */
+
+/* A tag: a dot in its colour and its name, on a dark tint of the colour. */
+.tagchip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 18px;
+  max-width: 260px;
+  padding: 0 7px 0 6px;
+  border: 0;
+  border-radius: 9px;
+  background: color-mix(in srgb, var(--c, var(--g8a)) 17%, var(--g22));
+  color: color-mix(in srgb, var(--c, var(--g8a)) var(--tag-ink), var(--gf2));
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 18px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  flex: none;
+}
+.tagchip i,
+/* A colour in a menu where its icon would stand (the colour of a card of the weekly notes). */
+.menu-dot {
+  display: inline-grid;
+  place-items: center;
+  width: 15px;
+  height: 15px;
+  flex: none;
+}
+.menu-dot::before {
+  content: '';
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: var(--c);
+}
+.menu-dot.none::before {
+  width: 9px;
+  height: 9px;
+  background: none;
+  border: 1.5px dashed var(--text-dim);
+}
+.tag-dot {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--c, var(--g8a));
+  flex: none;
+}
+/* Its name, with the tags above it ("Work › Project Alpha"). */
+/* The tags above it stand first, a little lighter. */
+.tagchip-up {
+  font-weight: 500;
+  opacity: 0.68;
+}
+.tagchip-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.tagchip.pick {
+  cursor: pointer;
+}
+.tagchip.pick:hover {
+  background: color-mix(in srgb, var(--c, var(--g8a)) 30%, var(--g22));
+}
+/* A tag to pick (TagChip with onPick): a list that opens from a button, as Participation does
+   (1.35; until then a chip). The mark in its colour and the whole path. */
+.btn.tag-drop {
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: 100%;
+  height: 28px;
+  gap: 6px;
+  padding: 0 8px 0 10px;
+}
+.btn.tag-drop .tagchip-up {
+  opacity: 0.6;
+}
+.btn.tag-drop.none {
+  color: var(--text-dim);
+}
+.btn.tag-drop:hover:not(:disabled) {
+  color: var(--text);
+}
+.btn.tag-drop > svg:last-child {
+  flex: none;
+  color: var(--text-dim);
+}
+.tagchip.none {
+  padding: 0 5px;
+  background: transparent;
+  color: var(--text-dim);
+  font-weight: 400;
+}
+.tagchip.none:hover {
+  background: var(--g33);
+  color: var(--text);
+}
+
+.tag-menu {
+  max-height: min(360px, calc(100vh / var(--zoom, 1) - 16px));
+}
+.tag-search {
+  height: 30px;
+  margin-bottom: 4px;
+  flex: none;
+  box-shadow: none;
+}
+.tag-menu-list {
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  min-height: 0;
+}
+
+/* ------------------------------------------------------------ week: the weekly notes */
+
+/* The weekly notes (1.69, src/plugins/notes/WeeklyNotes.tsx): cards in the look of the meeting notes, each a
+   title, a tag and a small page of lines and points, pictures and sketches. */
+.notes-pane {
+  min-height: 0;
+}
+.wn {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+.wn-loading {
+  opacity: 0.5;
+}
+.wn-list {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 4px 12px 24px;
+}
+/* Under the line of the head: as far from it as the first day is on the left. */
+.wn-h + .wn-list {
+  padding-top: 8px;
+}
+.new-card.wn-new {
+  flex: none;
+  min-height: 40px;
+}
+.wn-card {
+  position: relative;
+  flex: none;
+  /* (At the left: the mark of the card, then its handle, then the title.) */
+  padding: 2px 12px 10px 25px;
+  border: 1px solid var(--border-2);
+  border-radius: 14px;
+  background: var(--panel-2);
+}
+/* The mark of the card (1.83): a short round
+   bar that floats inside it, in its colour (a grey one without), in place of a stripe at its
+   edge. (The rules of the bar itself: "the mark of an event and of a card", below.) */
+.wn-card::before {
+  left: 4px;
+  top: 10px;
+  bottom: 10px;
+  background: color-mix(in srgb, var(--c, var(--g44)) 80%, var(--panel));
+}
+.wn-card.folded {
+  padding-bottom: 2px;
+}
+/* A card with a colour (1.70, in place of a tag): its mark, the dots of its points and a
+   tint of the whole card. */
+.wn-card[data-tint] {
+  border-color: color-mix(in srgb, var(--c) 28%, var(--border-2));
+  background: color-mix(in srgb, var(--c) var(--tint-k), var(--panel-2));
+}
+/* A card dragged by its head (with a mouse), and the line where it would go (both lines are
+   ::after: ::before is the mark of the card, and a card has only one of the two lines). */
+.wn-card.lifted {
+  z-index: 5;
+  opacity: 0.96;
+  pointer-events: none;
+  box-shadow: 0 12px 30px rgb(0 0 0 / calc(0.4 * var(--sk)));
+}
+.wn-card.drop-before::after,
+.wn-card.drop-after::after {
+  content: '';
+  position: absolute;
+  left: 4px;
+  right: 4px;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--accent);
+}
+.wn-card.drop-before::after {
+  top: -6px;
+}
+.wn-card.drop-after::after {
+  bottom: -6px;
+}
+body.dragging-card,
+body.dragging-card * {
+  cursor: grabbing !important;
+  user-select: none;
+}
+.wn-ch {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+}
+.app:not(.is-mobile) .wn-ch {
+  cursor: grab;
+}
+.wn-ch .grow {
+  flex: 1;
+}
+/* The handle of a card (1.71): the six dots of a task, in the room at the left of its title,
+   between the mark of the card and the title (1.72, 1.83). */
+.wn-card .wn-ch > .grip {
+  position: absolute;
+  left: 9px;
+  top: 9px;
+  margin: 0;
+}
+.wn-card:hover .wn-ch > .grip,
+.wn-card.lifted .wn-ch > .grip {
+  opacity: 1;
+}
+.wn-card.lifted .wn-ch > .grip {
+  color: var(--text);
+}
+.wn-title {
+  min-width: 64px;
+  max-width: 100%;
+  height: 28px;
+  margin-left: -7px;
+  padding: 0 6px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  outline: none;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 650;
+  cursor: text;
+}
+@supports (field-sizing: content) {
+  .wn-title {
+    field-sizing: content;
+  }
+}
+@supports not (field-sizing: content) {
+  .wn-title {
+    flex: 1;
+  }
+}
+.wn-title::placeholder {
+  color: var(--g6f);
+  font-weight: 400;
+}
+.wn-title:hover {
+  background: var(--g23);
+}
+.wn-title:focus {
+  background: var(--field);
+  border-color: var(--accent);
+}
+.wn-body {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-height: 6px;
+  cursor: text;
+}
+/* The text of a card: lines and points, typed into. */
+.wn-text {
+  position: relative;
+  min-height: 1.55em;
+  outline: none;
+  font-size: 13.5px;
+  line-height: 1.55;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  user-select: text;
+  cursor: text;
+}
+.wn-text.empty[data-ph]::before {
+  content: attr(data-ph);
+  position: absolute;
+  left: 0;
+  top: 0;
+  color: var(--g6f);
+  pointer-events: none;
+}
+.wn-text ul {
+  margin: 0;
+  padding: 0 0 0 16px;
+  list-style: none;
+}
+.wn-text li {
+  position: relative;
+}
+/* A point: a dot in the colour of the tag of the card. A point inside a point: a ring. */
+.wn-text li::before {
+  content: '';
+  position: absolute;
+  left: -12px;
+  top: calc(0.775em - 2.5px);
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--c, var(--g7a));
+}
+.wn-text :is(ul ul, li ul) > li::before {
+  left: -12.5px;
+  top: calc(0.775em - 3px);
+  width: 6px;
+  height: 6px;
+  box-sizing: border-box;
+  border: 1.3px solid var(--c, var(--g7a));
+  background: transparent;
+}
+.wn-text b {
+  font-weight: 700;
+}
+.wn-text a {
+  color: var(--link);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  text-decoration-thickness: 1px;
+}
+.wn-text mark {
+  padding: 0 1px;
+  border-radius: 3px;
+  color: inherit;
+  background: var(--hl-y);
+}
+.wn-text mark.hl-g {
+  background: var(--hl-g);
+}
+.wn-text mark.hl-r {
+  background: var(--hl-r);
+}
+/* A picture: as large as it is, at most as wide as the card. */
+.wn-pic {
+  margin: 2px 0;
+}
+.wn-pic img {
+  display: block;
+  width: auto;
+  max-width: 100%;
+  height: auto;
+  max-height: 520px;
+  border: 1px solid var(--border-2);
+  border-radius: 8px;
+}
+/* A sketch: the pen of the canvas in a box, as wide as the card (src/plugins/notes/Sketch.tsx). */
+.wn-sketch {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid var(--border-2);
+  border-radius: 10px;
+  background-color: var(--canvas);
+  background-image: radial-gradient(var(--g33) 1px, transparent 1.2px);
+  background-size: 16px 16px;
+  cursor: pointer;
+}
+.wn-sketch svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.wn-sketch.sk-on {
+  border-color: var(--accent-border);
+  cursor: crosshair;
+}
+.wn-sketch.sk-on svg {
+  touch-action: none;
+}
+.wn-sketch.erasing {
+  cursor: cell;
+}
+/* Its tools stand over the drawing, not on it: on a phone the box is small. */
+.wn-sketch.sk-on {
+  display: flex;
+  flex-direction: column;
+}
+.sk-tools {
+  order: -1;
+  align-self: flex-start;
+  margin: 6px 6px 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 6px 4px 4px;
+  border-radius: 9px;
+  cursor: default;
+}
+.sk-tools .icon-btn {
+  width: 28px;
+  height: 28px;
+}
+.sk-tools .icon-btn.active {
+  background: var(--accent-bg);
+  color: var(--accent-text);
+}
+.sk-tools .color-dot {
+  width: 18px;
+  height: 18px;
+}
+.sk-tools .color-dot.active {
+  border: 2px solid var(--text);
+}
+/* A border, as the line of a menu (.menu .sep): always one pixel of the screen. */
+.sk-sep {
+  width: 0;
+  height: 18px;
+  margin: 0 2px;
+  border-left: 1px solid var(--border);
+}
+/* Colours to pick from: round dots (until 1.69 in canvas.css). */
+.color-dot {
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 1px solid var(--g55);
+  border-radius: 50%;
+  cursor: pointer;
+  box-shadow: 0 1px 3px rgb(0 0 0 / calc(0.4 * var(--sk)));
+}
+.color-dot.active {
+  border: 2px solid var(--gff);
+}
+/* The bar over selected words (a PC): bold, italic, strike, a highlight, a link. */
+.wn-bar {
+  position: fixed;
+  z-index: 160;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 9px;
+}
+.wn-bar .icon-btn {
+  width: 28px;
+  height: 28px;
+}
+.wn-bar .icon-btn.active {
+  background: var(--accent-bg);
+  color: var(--accent-text);
+}
+.wn-bar-sep {
+  width: 0;
+  height: 18px;
+  margin: 0 4px;
+  border-left: 1px solid var(--border);
+}
+.wn-hl {
+  width: 16px;
+  height: 16px;
+  margin: 0 3px;
+  padding: 0;
+  border: 1px solid var(--g55);
+  border-radius: 50%;
+  cursor: pointer;
+}
+.wn-hl.hl-y {
+  background: var(--saving);
+}
+.wn-hl.hl-g {
+  background: var(--ok);
+}
+.wn-hl.hl-r {
+  background: var(--danger);
+}
+.field.wn-addr {
+  width: 240px;
+  height: 28px;
+}
+/* The bar over the keyboard of a phone: what Tab, "/" and the bar over words do on a PC. */
+.wn-keys {
+  position: fixed;
+  left: 0;
+  right: 0;
+  z-index: 120;
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  height: 46px;
+  padding: 0 8px;
+  border-top: 1px solid var(--border-2);
+  background: var(--panel);
+}
+.wn-keys button {
+  width: 46px;
+  height: 38px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text);
+}
+.wn-keys button:active {
+  background: var(--accent-bg);
+  color: var(--accent-text);
+}
+.kb-up .wn-list {
+  padding-bottom: 64px;
+}
+.is-mobile .wn-list {
+  padding-inline: 10px;
+}
+.is-mobile .wn-text {
+  font-size: 15px;
+}
+.is-mobile .wn-title {
+  font-size: 15px;
+  height: 32px;
+}
+.is-mobile .wn-ch {
+  min-height: 40px;
+}
+/* A finger needs more room for the handle: the card is a little wider at the left. */
+.is-mobile .wn-card {
+  padding-left: 28px;
+}
+.is-mobile .wn-card .wn-ch > .grip {
+  left: 9px;
+  top: 11px;
+  width: 18px;
+}
+.is-mobile .wn-card .wn-ch > .grip::after {
+  inset: -9px 0 -9px -5px;
+}
+
+/* ------------------------------------------------------------ week: the days */
+
+.spread {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  margin: 0 16px 16px;
+  display: grid;
+  /* When both show, WeekView sets the columns: the line between them can be dragged. */
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1fr);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--panel);
+  box-shadow: 0 8px 24px rgb(0 0 0 / calc(0.35 * var(--sk)));
+  overflow: hidden;
+}
+.spread.is-loading .days,
+.week-mobile.is-loading .days {
+  opacity: 0.5;
+}
+.pg {
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+.spread .notes-pane {
+  border-left: 1px solid var(--border);
+}
+/* The line between the days and the canvas: drag it to give one of them more room (a double
+   click puts it back). It is wider than it looks, so it is easy to take. */
+.split-bar {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 11px;
+  margin-left: -5px;
+  z-index: 12;
+  cursor: col-resize;
+  touch-action: none;
+}
+.split-bar::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 4px;
+  width: 3px;
+  border-radius: 2px;
+  background: var(--accent);
+  opacity: 0;
+}
+.split-bar:hover::after,
+body.resizing-split .split-bar::after {
+  opacity: 0.85;
+}
+body.resizing-split,
+body.resizing-split * {
+  cursor: col-resize !important;
+  user-select: none;
+}
+/* The heads over the days and over the weekly notes: one height, and the same line under each
+   (1.75; until then the line over the days was the top of the first day, and the
+   notes had none). */
+.pg-h {
+  flex: none;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  padding: 12px 16px 8px;
+  border-bottom: 1px solid var(--border-2);
+}
+.days-pg .days > .drow:first-child {
+  border-top: 0;
+}
+/* The small headings in capitals have one look (1.75: one size, font, weight and
+   colour): the month over the days (no week since 1.79: the title says it), "Weekly notes", the lines of the months or years
+   of Meeting notes and Achievements, and the days and the week of
+   the import from Teams. A new heading of that kind joins this list. (The names of the days are
+   labels of their rows, not headings: `.dname`, `.grid-h`, `.cal-day h3`.) */
+.pg-h .month,
+.page-line .month,
+.week-no,
+.month-h,
+.pl-sec h4,
+.jr-day,
+.cy-cap,
+.ft-cap,
+.cs-run-h,
+.ti-day h4 {
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: normal;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--gbd);
+}
+/* "WEEK 47": the number of a week, in capitals wherever it shows (the import from Teams). */
+.week-no {
+  white-space: nowrap;
+}
+.days {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  transition: opacity 0.15s ease;
+}
+.drow {
+  display: grid;
+  grid-template-columns: 72px minmax(0, 1fr);
+  gap: 4px;
+  padding: 8px 8px 8px 16px;
+  border-top: 1px solid var(--border-2);
+}
+.drow.today {
+  background: var(--g23);
+}
+.dlab {
+  display: flex;
+  flex-direction: column;
+  padding-top: 3px;
+  user-select: none;
+}
+/* The name of a day is in capitals everywhere (1.48), and today has no word
+   "today": its row is lighter, and its name and number are green. */
+.dname {
+  /* ("WEDNESDAY" in bold must fit the column of 68 px of a phone.) */
+  font-size: 10.5px;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+}
+.dnum {
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--gbd);
+  font-variant-numeric: tabular-nums;
+}
+.drow.today .dname {
+  color: var(--brand);
+  font-weight: 600;
+}
+.drow.today .dnum {
+  color: var(--brand);
+}
+.dlist {
+  min-width: 0;
+  container-type: inline-size;
+  display: flex;
+  flex-direction: column;
+}
+
+/* A day has two parts: the tasks to tick, and the meetings of the calendar. In a narrow day
+   the meetings stand on top of the tasks; in a wide one they are the right column. */
+.dcols {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.dtodo {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+/* The meetings of a day: one card with a row for each (1.31):
+   a round bar in the colour of the tag (1.83; until then a stripe at the edge), the
+   time in a column of its own, the title. All rows are as wide as the column. */
+.dmeet {
+  order: -1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  /* Apart as the events of the calendar (1.36; until then lines between them). */
+  gap: 2px;
+  margin: 2px 0 6px 4px;
+}
+.dmeet:empty {
+  display: none;
+}
+@container (min-width: 440px) {
+  .dcols {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 0 14px;
+  }
+  /* Nothing stands next to the tasks (no plugin fills the place 'notes.day': Calendar is off):
+     the tasks have the whole day. */
+  .dcols:not(:has(> :nth-child(2))) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  /* As high as the day: the free place under the meetings is the column's own (its right-click
+     menu: New event, Paste; 1.77). */
+  .dmeet {
+    order: 0;
+    align-self: stretch;
+    margin: 3px 0 3px 2px;
+  }
+  /* (An empty one keeps the column, without a card.) */
+  .dmeet:empty {
+    display: block;
+    background: none;
+  }
+}
+.ev-chip {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  position: relative;
+  min-height: 26px;
+  padding: 0 8px 0 15px;
+  border: 0;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 12px;
+  text-align: left;
+}
+/* Today: the time now, before the first meeting that has not started yet (1.35):
+   the red line of the calendar, with its dot at the left. It has a room of its own between the
+   meetings (1.36): the dot covers none of them. */
+.dmeet-now {
+  position: relative;
+  flex: none;
+  height: 8px;
+  pointer-events: none;
+}
+.dmeet-now::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 3.25px;
+  border-top: 1.5px solid var(--danger);
+}
+.dmeet-now::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--danger);
+}
+/* Under the red line once the last meeting of today is over (1.77). */
+.dmeet-done {
+  padding: 2px 0 0 14px;
+  color: var(--text-dim);
+  font-size: 12px;
+}
+/* A column of its own: the titles start at one line ("All day" is the widest). */
+.ev-chip-time {
+  width: 3.7em;
+  color: var(--text-dim);
+  font-variant-numeric: tabular-nums;
+  flex: none;
+}
+.ev-chip-title {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.item-group {
+  break-inside: avoid;
+}
+.item {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  min-height: 28px;
+  padding: 3px 4px 3px 1px;
+  border-radius: 6px;
+}
+/* The handle to drag a task by: six dots at its left end, under the pointer. */
+.grip {
+  flex: none;
+  width: 10px;
+  height: 22px;
+  margin-right: -5px;
+  display: grid;
+  place-items: center;
+  border-radius: 3px;
+  color: var(--g77);
+  cursor: grab;
+  opacity: 0;
+  touch-action: none;
+}
+.grip svg {
+  flex: none;
+}
+.item:hover .grip {
+  opacity: 1;
+}
+.grip:hover {
+  color: var(--text);
+}
+/* While a task is dragged: the row it leaves fades, a copy follows the pointer, a line shows
+   where it lands (src/plugins/notes/dragItems.ts). */
+.item.dragging {
+  opacity: 0.35;
+}
+.item.drag-ghost {
+  position: fixed;
+  z-index: 90;
+  margin: 0;
+  list-style: none;
+  pointer-events: none;
+  border: 1px solid var(--border);
+  background: var(--g2c);
+  box-shadow: 0 8px 24px rgb(0 0 0 / calc(0.45 * var(--sk)));
+}
+.item.drag-ghost .grip {
+  opacity: 1;
+  color: var(--text);
+}
+/* Several tasks are dragged: how many. */
+.item.drag-ghost[data-count]::after {
+  content: attr(data-count);
+  position: absolute;
+  right: -8px;
+  top: -8px;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 9px;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 18px;
+  text-align: center;
+}
+/* The task that takes the dragged one as a sub-item. */
+.drow .item.drop-onto {
+  background: color-mix(in srgb, var(--accent) 22%, transparent);
+  box-shadow: inset 0 0 0 1.5px var(--accent);
+}
+/* The line under a task where the next one is typed (Enter in a task). */
+.item-insert .tick {
+  border-style: dashed;
+  opacity: 0.6;
+}
+.item-insert .grip {
+  visibility: hidden;
+}
+/* The tasks that are picked together (a frame dragged over them, or a click with Ctrl). */
+.drow .item.picked:is(*, :hover, :focus-within) {
+  background: color-mix(in srgb, var(--accent) 20%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 45%, transparent);
+}
+/* The frame that picks them (until 1.69 the frame of the canvas). */
+.task-marquee {
+  position: fixed;
+  /* (Over a dialog too: Import from Teams.) */
+  z-index: 120;
+  border: 1px solid rgb(var(--accent-rgb) / 0.85);
+  border-radius: 3px;
+  background: rgb(var(--accent-rgb) / 0.1);
+  pointer-events: none;
+}
+body.marquee-on,
+body.marquee-on * {
+  user-select: none;
+  cursor: default !important;
+}
+/* The cards that are picked together, as the picked tasks: the meeting notes, the achievements
+   and the weekly notes (lib/marquee.ts: usePicked). A veil of the accent over the colour the
+   card has, and a ring. */
+:is(.note, .wn-card).picked {
+  border-color: rgb(var(--accent-rgb) / 0.75);
+  background-image: linear-gradient(rgb(var(--accent-rgb) / 0.13), rgb(var(--accent-rgb) / 0.13));
+  box-shadow: 0 0 0 1px rgb(var(--accent-rgb) / 0.5);
+}
+.note.picked {
+  box-shadow:
+    0 0 0 1px rgb(var(--accent-rgb) / 0.5),
+    0 8px 24px rgb(0 0 0 / calc(0.35 * var(--sk)));
+}
+.drop-line {
+  position: fixed;
+  z-index: 89;
+  height: 2px;
+  border-radius: 1px;
+  background: var(--accent);
+  pointer-events: none;
+}
+body.dragging-item,
+body.dragging-item * {
+  cursor: grabbing !important;
+  user-select: none;
+}
+.item:hover,
+.item:focus-within {
+  background: var(--g27);
+}
+.drow.today .item:hover,
+.drow.today .item:focus-within {
+  background: var(--g2b);
+}
+.item-child {
+  margin-left: 22px;
+}
+/* The Add line under the sub-tasks of a task (1.44): the Add line of a day, as far in as they are. */
+.item-add {
+  margin-left: 22px;
+}
+/* The circle to tick: the colour of the tag of the item. */
+.tick {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  margin-top: 3px;
+  padding: 0;
+  border: 1.5px solid color-mix(in srgb, var(--c, var(--g70)) 75%, var(--g70));
+  border-radius: 50%;
+  background: transparent;
+  color: var(--g16);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+.tick:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--c, var(--g9a)) 25%, transparent);
+}
+.tick:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.item-done .tick {
+  background: color-mix(in srgb, var(--c, var(--g8a)) 80%, var(--g8a));
+  border-color: transparent;
+}
+.item-done .tick:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--c, var(--g8a)) 60%, var(--g8a));
+}
+.item-text {
+  flex: 1;
+  min-width: 0;
+  /* 7 px at its right: the field of the task (.item-edit) has its frame there, and wraps its
+     lines where the text does. */
+  padding: 1px 7px 1px 0;
+  line-height: 20px;
+  cursor: text;
+  overflow-wrap: anywhere;
+  border-radius: 4px;
+}
+.item-done .item-text {
+  color: var(--text-dim);
+}
+.item-dropped .item-text {
+  color: var(--g7c);
+  text-decoration: line-through;
+}
+/* The field of a task: a textarea of one line that grows with its lines (TaskField in
+   WeekView.tsx; until 1.90 an input of one line that scrolled a long task out of sight). */
+.item-edit {
+  display: block;
+  flex: 1;
+  min-width: 0;
+  height: 22px;
+  padding: 1px 7px;
+  /* Its text stays where the text of the task was, in the same lines; its frame ends before
+     the marks of the row. The frame is a shadow, not a border: Windows at 150% draws a border
+     of 1 px thinner, and the lines would no longer fall where those of the text do. */
+  margin: 0 0 0 -7px;
+  border: 0;
+  box-shadow: inset 0 0 0 1px var(--accent);
+  border-radius: 6px;
+  background: var(--field);
+  outline: none;
+  line-height: 20px;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  resize: none;
+}
+/* The end of a row shows only what the task has: that it repeats, and the colour and the shape
+   of its tag. What you can do with the task is in its menu (right click, touch and hold). */
+.item-marks {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 22px;
+  padding-right: 3px;
+}
+/* A mark is a small button: a click opens its part of the menu of the task. */
+.mark-btn {
+  width: 20px;
+  height: 20px;
+  margin: 0 -4px;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  cursor: pointer;
+}
+.mark-btn:not(.mark-only):hover {
+  background: var(--g35);
+}
+/* The mark of the tag of a task: only a mark since 1.30 (Tag is in the menu). */
+.mark-only {
+  cursor: inherit;
+}
+.rep-mark {
+  color: var(--text-dim);
+}
+.rep-mark:hover {
+  color: var(--text);
+}
+/* The arrow at the end of a task with sub-tasks (1.64): it folds them away and
+   shows them again. Up while they show, down while they are folded, as the arrow of a meeting card. */
+.fold-btn {
+  color: var(--text-dim);
+}
+.fold-btn:hover {
+  color: var(--text);
+}
+.fold-btn[aria-expanded='true'] svg {
+  rotate: 180deg;
+}
+.item-done .item-marks,
+.item-dropped .item-marks {
+  opacity: 0.6;
+}
+/* The task whose menu is open. */
+.item.menu-open {
+  background: var(--g2c);
+}
+/* The Add field of a day: all the room right of the day that the items leave. A click
+   anywhere in it starts a new item; the text and its frame (.add-box) are one line at its top. */
+.add {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 28px;
+  cursor: text;
+}
+.add-box {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+}
+.add .tagchip {
+  margin: 3px 0 0 38px;
+  flex: none;
+}
+.add-line {
+  flex: 1;
+  min-width: 0;
+  height: 26px;
+  /* The text starts where the text of an item starts (handle, circle). */
+  padding: 0 6px 0 38px;
+  border: 0;
+  background: transparent;
+  outline: none;
+}
+.add .add-line:focus-visible {
+  /* The whole field shows the focus (.add:focus-within), not only its text line. */
+  outline: none;
+}
+.add .tagchip + .add-line {
+  padding-left: 0;
+}
+.add-line::placeholder {
+  color: var(--g6f);
+}
+.add:hover .add-box {
+  background: var(--g26);
+}
+.drow.today .add:hover .add-box {
+  background: var(--g29);
+}
+.add:focus-within .add-box {
+  background: var(--field);
+  border-color: var(--accent);
+}
+.menu.add-menu {
+  position: absolute;
+  left: 32px;
+  top: calc(100% + 4px);
+  min-width: 200px;
+  z-index: 30;
+}
+
+/* ------------------------------------------------------------ calendar */
+
+.calv {
+  flex: 1;
+  min-height: 0;
+  margin: 0 16px 16px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 300px;
+  gap: 16px;
+}
+/* No event in the panel at the right: the week has the whole width. */
+.calv.solo {
+  grid-template-columns: minmax(0, 1fr);
+}
+.cal-grid {
+  min-height: 0;
+  overflow: auto;
+}
+.grid {
+  display: grid;
+  grid-template-columns: 52px repeat(7, minmax(0, 1fr));
+  position: relative;
+}
+.grid-h {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  padding: 9px 4px;
+  border-bottom: 1px solid var(--border-2);
+  background: var(--panel);
+  color: var(--text-dim);
+  font-size: 12px;
+  text-align: center;
+  white-space: nowrap;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+.grid-h.today {
+  color: var(--brand);
+  font-weight: 600;
+}
+.grid-all {
+  position: sticky;
+  top: 35px;
+  z-index: 3;
+  min-height: 26px;
+  padding: 3px 2px;
+  border-bottom: 1px solid var(--border-2);
+  border-left: 1px solid var(--border-2);
+  background: var(--panel);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.grid-all-label {
+  border-left: 0;
+  padding: 6px 6px 0 0;
+  color: var(--g77);
+  font-size: 10px;
+  text-align: right;
+}
+.grid-hours {
+  position: relative;
+}
+.grid-hours span {
+  position: absolute;
+  right: 8px;
+  transform: translateY(-50%);
+  color: var(--g77);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+.grid-col {
+  position: relative;
+  border-left: 1px solid var(--border-2);
+  background-image: linear-gradient(var(--border-2) 1px, transparent 1px);
+  background-size: 100% var(--hh);
+  cursor: cell;
+}
+.grid-col.today {
+  background-color: rgb(var(--lift) / 0.025);
+}
+/* An event: a block in the colour of its tag, with its mark at the left (1.83: a round bar
+   inside the block; until then a stripe at its edge and corners of 4 px). */
+.blk {
+  position: absolute;
+  border: 0;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--c) 20%, var(--g22));
+  padding: 1px 5px 1px 11px;
+  font-size: 12px;
+  line-height: 1.3;
+  text-align: left;
+  overflow: hidden;
+  color: var(--text);
+  cursor: pointer;
+  box-shadow: 0 1px 2px rgb(0 0 0 / calc(0.3 * var(--sk)));
+  /* (A button puts its text in the middle of its height: the title starts at the top.) */
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  align-items: stretch;
+}
+/* Its title: as many lines as fit (the number comes from the height), the last one ends in dots. */
+.blk-title {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 1;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  flex: none;
+}
+/* The lower edge of an own event: drag it to change the end. */
+.blk-size {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 6px;
+  cursor: ns-resize;
+}
+.blk-size::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: 2px;
+  width: 14px;
+  height: 2px;
+  margin-left: -7px;
+  border-radius: 1px;
+  background: currentColor;
+  opacity: 0;
+  transition: opacity 0.12s ease;
+}
+.blk:hover .blk-size::after {
+  opacity: 0.45;
+}
+/* The upper edge (1.36): the start. A block of a quarter of an hour keeps only the lower one,
+   or there is nothing left to take it by. */
+.blk-size.top {
+  top: 0;
+  bottom: auto;
+}
+.blk-size.top::after {
+  top: 2px;
+  bottom: auto;
+}
+.blk.tiny .blk-size.top {
+  display: none;
+}
+/* While an event is drawn or its edge is dragged. */
+body.ns-drag,
+body.ns-drag * {
+  cursor: ns-resize !important;
+  user-select: none !important;
+}
+/* While an own event is moved (1.36): it stays on top of the others. */
+body.move-drag,
+body.move-drag * {
+  cursor: grabbing !important;
+  user-select: none !important;
+}
+.blk.moving {
+  z-index: 5;
+  box-shadow: 0 4px 14px rgb(0 0 0 / calc(0.45 * var(--sk)));
+}
+.blk:hover {
+  background: color-mix(in srgb, var(--c) 32%, var(--g22));
+  z-index: 2;
+}
+.blk.sel {
+  background: color-mix(in srgb, var(--c) 36%, var(--g22));
+  box-shadow:
+    0 0 0 1.5px var(--accent),
+    0 2px 8px rgb(0 0 0 / calc(0.4 * var(--sk)));
+  z-index: 2;
+}
+.blk.past {
+  opacity: 0.62;
+}
+.blk b {
+  display: block;
+  font-size: 10px;
+  font-weight: 400;
+  color: var(--gb4);
+  font-variant-numeric: tabular-nums;
+}
+/* Where it came from (Bento, Google, Teams), at the bottom right (1.28). A low block keeps room
+   for it at the right. (No mark of its tag since 1.55: the colour is the tag.) */
+.blk-from {
+  position: absolute;
+  right: 4px;
+  bottom: 4px;
+  display: inline-grid;
+  place-items: center;
+  width: 12px;
+  height: 12px;
+  color: var(--text-dim);
+  opacity: 0.75;
+}
+.ev-from svg {
+  /* (9 px wide: the line of the menus would be too thin to see.) */
+  stroke-width: 2.6;
+}
+.blk.short.with-from {
+  padding-right: 20px;
+}
+/* A meeting that has notes: the icon of the meeting notes,
+   small, in the colour of the text of the event. In the calendar left of where it came from;
+   next to a day and in the list of the phone at the end of the row. */
+.ev-notes {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 12px;
+  height: 12px;
+  opacity: 0.7;
+}
+.ev-notes svg {
+  stroke-width: 2.2;
+}
+.blk-notes {
+  position: absolute;
+  right: 4px;
+  bottom: 4px;
+}
+.blk:has(.blk-from) .blk-notes {
+  right: 19px;
+}
+.blk:is(.short, .all):has(.blk-notes) {
+  padding-right: 20px;
+}
+.blk:is(.short, .all):has(.blk-from):has(.blk-notes) {
+  padding-right: 35px;
+}
+/* A meeting of a quarter of an hour: one line of small letters. */
+.blk.tiny {
+  padding-top: 0;
+  padding-bottom: 0;
+  justify-content: center;
+  font-size: 11px;
+  line-height: 1.15;
+}
+.blk:is(.all, .tiny) :is(.blk-from, .blk-notes) {
+  bottom: 50%;
+  translate: 0 50%;
+}
+.blk.all:has(.blk-from) {
+  padding-right: 20px;
+}
+.blk.all {
+  display: block;
+  position: relative;
+  width: 100%;
+  height: 20px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.now {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 0;
+  border-top: 1.5px solid var(--danger);
+  z-index: 2;
+  pointer-events: none;
+}
+.now::before {
+  content: '';
+  position: absolute;
+  left: -4px;
+  top: -4.5px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--danger);
+}
+.cal-side {
+  min-height: 0;
+  overflow-y: auto;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.cal-side h3,
+.set-card h3 {
+  font-size: 14px;
+  font-weight: 600;
+}
+.cal-side p {
+  line-height: 1.5;
+}
+.ev-form {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+/* The title of the event in the panel. An input has no ::before: its mark is on the box around it. */
+.ev-title-wrap {
+  position: relative;
+  display: flex;
+}
+.ev-title-wrap::before {
+  left: 6px;
+  top: 7px;
+  bottom: 7px;
+  background: var(--c, var(--g70));
+}
+.ev-title-field {
+  --k: 20%;
+  flex: 1;
+  min-width: 0;
+  padding-left: 16px;
+  border-radius: 8px;
+  font-weight: 600;
+  /* The fill of the event in the calendar (1.40): its tag, as strong as its participation. */
+  background: color-mix(in srgb, var(--c, var(--g70)) var(--k), var(--g22));
+}
+.form-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 34px;
+}
+.form-row > svg,
+.form-icon {
+  flex: none;
+  color: var(--text-dim);
+}
+/* The icon of a line: its tip says what the line is (1.40). */
+.form-icon {
+  display: inline-grid;
+  place-items: center;
+  width: 16px;
+}
+/* Participation and Tag: as wide as the other fields (1.40), the arrow at the right. */
+.form-row .form-drop,
+.form-row .tag-drop {
+  flex: 1;
+  max-width: none;
+  height: 34px;
+  justify-content: flex-start;
+  padding: 0 10px;
+}
+.form-row :is(.form-drop, .tag-drop) > svg:last-child {
+  margin-left: auto;
+  color: var(--text-dim);
+}
+.form-row .field {
+  flex: 1;
+}
+.form-label {
+  width: 16px;
+  color: var(--text-dim);
+  font-size: 11px;
+  white-space: nowrap;
+  overflow: visible;
+}
+.form-label + .field {
+  margin-left: 26px;
+}
+.form-hint {
+  font-size: 12px;
+}
+/* The form of an event fills the panel: its buttons (Discard, Create event) stand at the bottom. */
+.cal-side > .ev-form {
+  flex: 1 0 auto;
+}
+.ev-foot {
+  display: flex;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: auto;
+  padding-top: 12px;
+}
+.switch-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px;
+  color: var(--text-dim);
+}
+
+/* ------------------------------------------------------------ meeting notes, achievements */
+
+.listv,
+.setv,
+.tagsv {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  /* Room at the top: a card that lifts under the pointer (the dashed New cards, a tag card) keeps
+     its whole frame (1.41; the page cut off its upper edge before). */
+  padding: 4px 16px 24px;
+  /* Room for the scroll bar at both sides: what is in the middle stays under the title. */
+  scrollbar-gutter: stable both-edges;
+}
+/* The cards stand in the middle of the page, under its title. */
+.listv-in {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+.listv-in > * {
+  width: 100%;
+}
+/* A card is as wide as the page lets it, up to 1320 px: a meeting note and an achievement alike. */
+.listv-in > * {
+  max-width: 1320px;
+}
+.listv-in > .note-slot.wide {
+  max-width: 1320px;
+}
+.listv-head {
+  display: flex;
+}
+.listv .empty-state {
+  margin: 0;
+}
+/* (Its letters: the small headings in capitals, by .pg-h.) */
+.month-h {
+  margin: 10px 0 10px 2px;
+}
+/* A note: a card with the mark of its tag at the left (1.83: a round bar inside the card; a
+   note without a tag has none). */
+.note {
+  position: relative;
+  padding: 10px 14px 12px 22px;
+  border-radius: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.note-meta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  font-size: 12px;
+}
+/* The button that minimizes a meeting card: at its top right. */
+.icon-btn.note-fold {
+  margin: 0 -6px 0 auto;
+  width: 28px;
+  height: 28px;
+  color: var(--text-dim);
+}
+.icon-btn.note-fold:hover {
+  color: var(--text);
+}
+/* Its arrow points up while the card is open, and down when it is minimized. */
+.note-fold[aria-expanded='true'] svg {
+  rotate: 180deg;
+}
+.note.folded {
+  padding-bottom: 8px;
+}
+.note-date,
+.note-title,
+.note-body {
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: transparent;
+  outline: none;
+}
+.note-date {
+  /* As wide as its text, so the tag stands right next to it. */
+  width: 76px;
+  height: 26px;
+  padding: 0 4px;
+  margin-left: -5px;
+  color: var(--gbd);
+}
+/* Where the browser can do it, the field is exactly as wide as its date. */
+@supports (field-sizing: content) {
+  .note-date {
+    field-sizing: content;
+    width: auto;
+    min-width: 40px;
+  }
+}
+.note-title {
+  height: 30px;
+  padding: 0 6px;
+  margin: 0 -7px;
+  font-size: 15px;
+  font-weight: 600;
+}
+.note-body {
+  display: block;
+  width: calc(100% + 14px);
+  min-height: 44px;
+  margin: 0 -7px;
+  padding: 4px 6px;
+  resize: none;
+  overflow: hidden;
+  line-height: 1.5;
+}
+:is(.note-date, .note-title, .note-body):hover {
+  background: var(--g23);
+}
+:is(.note-date, .note-title, .note-body):focus {
+  background: var(--field);
+  border-color: var(--accent);
+}
+.note-body::placeholder,
+.note-title::placeholder {
+  color: var(--g6f);
+}
+/* My own notes of a meeting (1.43, src/plugins/meetings/BulletField.tsx): a list that is typed into. Each
+   line has its bullet, and a long line wraps under its own text. */
+.note-points {
+  cursor: text;
+  user-select: text;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.note-points li {
+  position: relative;
+  min-height: 1.5em;
+  padding-left: 15px;
+}
+.note-points li::before {
+  content: '';
+  position: absolute;
+  left: 2px;
+  top: calc(0.75em - 2.5px);
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--g7a);
+}
+/* Nothing written yet: what to write, after the first bullet (--ph is set by the field). */
+.note-points.empty li:only-child::after {
+  content: var(--ph);
+  position: absolute;
+  left: 15px;
+  top: 0;
+  color: var(--g6f);
+  pointer-events: none;
+}
+
+/* ---------- the meeting notes (plugins/meetings/MeetingNotes.tsx; 1.92) ---------- */
+/* The head of a card: the title, the day and the time of the meeting at its end, the arrow. */
+.note-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+}
+.note-head .note-title {
+  flex: 1;
+  min-width: 0;
+}
+.note-when {
+  flex: none;
+  height: 26px;
+  padding: 0 6px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text-dim);
+  font: inherit;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.note-when:hover,
+.note-when[aria-expanded='true'] {
+  background: var(--g23);
+  color: var(--text);
+}
+.note-head .icon-btn.note-fold {
+  margin-left: 0;
+}
+/* Under the title: the tag. */
+.mnote .note-meta {
+  min-height: 28px;
+  margin-top: -2px;
+}
+/* A line for each month, tag or meeting, and its notes. */
+.mn-group {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.mn-group > .month-h {
+  margin: 10px 0 -2px 2px;
+}
+/* (How many notes a tag or a meeting has.) */
+.month-h small {
+  margin-left: 8px;
+  font: inherit;
+  letter-spacing: inherit;
+  color: var(--g7a);
+}
+/* By week: a row for each day, as on the page of the week; the notes of a day in the order of
+   its meetings. */
+.mn-week {
+  display: flex;
+  flex-direction: column;
+}
+.mn-day {
+  display: grid;
+  grid-template-columns: 56px minmax(0, 1fr);
+  gap: 8px;
+  padding: 10px 0;
+  border-top: 1px solid var(--border-2);
+}
+.mn-day:first-child {
+  border-top: 0;
+}
+.mn-dlab {
+  margin: 0;
+  padding: 4px 0 0 4px;
+  display: flex;
+  flex-direction: column;
+  font: inherit;
+  user-select: none;
+}
+/* (The name of a day and its number: as `.dname` and `.dnum` of the page of the week.) */
+.mn-dname {
+  font-size: 10.5px;
+  letter-spacing: 0.02em;
+  color: var(--text-dim);
+}
+.mn-dnum {
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--gbd);
+  font-variant-numeric: tabular-nums;
+}
+.mn-day.today .mn-dname {
+  color: var(--brand);
+  font-weight: 600;
+}
+.mn-day.today .mn-dnum {
+  color: var(--brand);
+}
+.mn-dbody {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.mn-none {
+  padding: 8px 2px;
+  font-size: 12px;
+  color: var(--g7a);
+}
+/* A meeting of the calendar that has no notes yet: a dashed row that starts them, as the dashed
+   card starts a note. A day to come: dotted. */
+.mn-ghost {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 34px;
+  padding: 0 12px;
+  border: 1.5px dashed var(--g44);
+  border-radius: 10px;
+  background: transparent;
+  color: var(--ga8);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    border-color 0.2s ease,
+    background 0.2s ease,
+    color 0.2s ease;
+}
+.mn-ghost:hover {
+  border-color: var(--g6a);
+  background: var(--g26);
+  color: var(--text);
+}
+.mn-ghost.later {
+  border-style: dotted;
+}
+.mn-ghost[data-role='ignore'] {
+  opacity: 0.6;
+}
+.mn-ghost-time {
+  flex: none;
+  width: 3.2em;
+  font-size: 12px;
+  color: var(--text-dim);
+  font-variant-numeric: tabular-nums;
+}
+.mn-ghost-title {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.mn-ghost-add {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+}
+.is-mobile .mn-day {
+  grid-template-columns: 40px minmax(0, 1fr);
+  gap: 4px;
+}
+.is-mobile .mn-ghost {
+  min-height: 40px;
+}
+.is-mobile .mn-ghost-add span {
+  display: none;
+}
+.is-mobile .note-when {
+  height: 32px;
+}
+/* Words picked in the notes of a meeting: "Add to today" at them. */
+.sel-bar {
+  position: fixed;
+  z-index: 140;
+  translate: -50% 0;
+  padding: 3px;
+  border-radius: 9px;
+}
+.sel-bar-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 28px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: 13px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.sel-bar-btn:hover {
+  background: var(--accent-bg);
+}
+.is-mobile .sel-bar-btn {
+  height: 36px;
+}
+
+/* An event of Google Calendar: read, not changed. */
+.ev-info-title {
+  font-size: 15px;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+.ev-info-place {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+/* Settings, Google Calendar. */
+.set-cal-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.set-cal-add .field {
+  min-width: 0;
+}
+.set-error {
+  color: var(--danger-text);
+}
+
+/* ------------------------------------------------------------ tags: the editor */
+
+.tags-board {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+  gap: 16px;
+  align-items: start;
+  max-width: 1160px;
+  /* In the middle of the page, under its title. */
+  margin: 0 auto;
+}
+/* A category that is dragged to the edge of a card lands before or after it: a line there. */
+.tag-card:is(.ins-before, .ins-after)::after {
+  content: '';
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  left: -10px;
+  width: 3px;
+  border-radius: 2px;
+  background: var(--accent);
+}
+.tag-card.ins-after::after {
+  left: auto;
+  right: -10px;
+}
+/* A category: a card on a tint of its colour, with the mark of a card (1.83): the short round
+   bar at its left, in its colour. The tags under it are chips that wrap. */
+.tag-card {
+  position: relative;
+  padding: 5px 10px 11px 25px;
+  border: 1px solid color-mix(in srgb, var(--c) 32%, var(--canvas));
+  /* (As round as the cards of the notes; 1.83.) */
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--c) 9%, var(--canvas));
+  box-shadow: 0 8px 24px rgb(0 0 0 / calc(0.3 * var(--sk)));
+  display: flex;
+  flex-direction: column;
+  transition:
+    box-shadow 0.15s ease,
+    border-color 0.15s ease;
+}
+/* Only its head: the sub-tags are hidden, or the category is folded by its arrow. */
+.tag-card.shut {
+  padding-bottom: 5px;
+}
+/* A dragged tag goes under this tag when it is released here. */
+.tag-card.hot,
+.tag-row.hot,
+.tag-chip.hot {
+  box-shadow:
+    0 0 0 1.5px rgb(var(--accent-rgb) / 0.8),
+    0 0 18px rgb(var(--accent-rgb) / 0.2);
+}
+/* The head of a card: its category. (It reaches a little past its text at both sides, so the
+   frame under the pointer has room around the handle and the arrow.) */
+.tag-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 36px;
+  margin: 0 -4px 0 -6px;
+  padding: 0 4px 0 6px;
+  border-radius: 8px;
+  cursor: grab;
+  user-select: none;
+}
+.tag-row:hover {
+  background: color-mix(in srgb, var(--c) 12%, var(--g26));
+}
+.tag-row.head .tag-name {
+  font-size: 14px;
+  font-weight: 600;
+  color: color-mix(in srgb, var(--c) 45%, var(--gf4));
+}
+:is(.tag-row, .tag-chip, .chip-group).dragging {
+  opacity: 0.35;
+}
+.grip {
+  display: grid;
+  width: 16px;
+  color: var(--g5e);
+  flex: none;
+  touch-action: none;
+}
+/* (The handle of a category shows under the pointer, as the handle of a task.) */
+.tag-row:hover .grip {
+  color: var(--g9a);
+  opacity: 1;
+}
+/* It stands in the room between the mark of the card and the name (as the handle of a card of
+   the weekly notes), so the name starts where the chips under it start. */
+.tag-row.head > .grip {
+  position: absolute;
+  left: -5px;
+  top: 0;
+  bottom: 0;
+  height: auto;
+  width: 10px;
+  place-items: center;
+  margin: 0;
+}
+/* The mark of a card, in the colour of the category: in the room at the left of its head. It is no
+   button (the colour is only in the menu). */
+.tag-bar {
+  position: absolute;
+  left: -9px;
+  top: calc(50% - 10px);
+  width: 3px;
+  height: 20px;
+  border-radius: 2px;
+  background: var(--c);
+}
+/* (A right click near the mark opens the menu of the category too.) */
+.tag-bar::after {
+  content: '';
+  position: absolute;
+  inset: -7px -1px -7px -9px;
+}
+/* A click on the name changes it. (7 px at the sides: the text stays in its place when the
+   field opens, see .name-field.) */
+.tag-name {
+  flex: 0 1 auto;
+  padding: 0 7px;
+  cursor: text;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.tag-count {
+  flex: none;
+  min-width: 20px;
+  height: 18px;
+  padding: 0 6px;
+  border-radius: 9px;
+  background: color-mix(in srgb, var(--c) 20%, var(--g22));
+  color: color-mix(in srgb, var(--c) 55%, var(--gf2));
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 18px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+/* The arrow at the end of the head folds the tags of the category away (the arrow of a meeting
+   card: up while they show, and it stays where it is under the pointer). */
+.tag-row > .icon-btn.note-fold {
+  flex: none;
+  margin: 0 -2px 0 0;
+}
+/* The tags under a category: chips, one after the other, on as many lines as they need. */
+.tag-chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: 3px;
+}
+.tag-chip {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  max-width: 100%;
+  min-width: 0;
+  height: 24px;
+  padding: 0 2px 0 7px;
+  border: 0;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--c) 17%, var(--panel));
+  color: color-mix(in srgb, var(--c) 28%, var(--text));
+  white-space: nowrap;
+  cursor: grab;
+  user-select: none;
+  transition: background 0.15s ease;
+}
+.tag-chip:hover {
+  background: color-mix(in srgb, var(--c) 27%, var(--panel));
+}
+.tag-chip .tag-dot {
+  width: 9px;
+  height: 9px;
+}
+/* The number of its tasks, after the name. */
+.chip-count {
+  flex: none;
+  margin-left: -2px;
+  padding-right: 6px;
+  color: var(--text-dim);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+/* A tag with tags of its own keeps them in one frame with it; they are smaller and have no
+   ground of their own. */
+.chip-group {
+  position: relative;
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px;
+  max-width: 100%;
+  min-width: 0;
+  padding: 1px 3px 1px 1px;
+  border: 1px solid color-mix(in srgb, var(--c) 34%, var(--canvas));
+  border-radius: 14px;
+}
+.tag-chip.small {
+  height: 20px;
+  padding-left: 5px;
+  background: transparent;
+  font-size: 12px;
+}
+.tag-chip.small:hover {
+  background: color-mix(in srgb, var(--c) 20%, var(--panel));
+}
+/* A tag that is dragged between two chips: a line where it would land. */
+:is(.tag-chip, .chip-group):is(.ins-before, .ins-after)::after {
+  content: '';
+  position: absolute;
+  top: 2px;
+  bottom: 2px;
+  left: -4px;
+  width: 2px;
+  border-radius: 1px;
+  background: var(--accent);
+  pointer-events: none;
+}
+:is(.tag-chip, .chip-group).ins-after::after {
+  left: auto;
+  right: -4px;
+}
+/* The handle of a chip, where a finger drags (a touch device). */
+.tagsv .tag-chip > .grip {
+  position: relative;
+  width: 12px;
+  height: 22px;
+  margin: 0 3px 0 -2px;
+  opacity: 0.55;
+}
+/* The chip for a new tag, and the head of the card for a new category: a field, no hand and no
+   frame under the pointer. */
+.tag-row.draft,
+.tag-chip.draft {
+  cursor: default;
+}
+.tag-row.draft:hover {
+  background: none;
+}
+.tag-chip.draft:hover {
+  background: color-mix(in srgb, var(--c) 17%, var(--panel));
+}
+.tag-chip.draft.small:hover {
+  background: transparent;
+}
+/* The field of a chip is as wide as what is typed in it. */
+.tag-chip .name-field {
+  flex: 0 1 auto;
+  margin: 0 1px 0 2px;
+}
+.tag-chip .name-field input {
+  width: 14ch;
+  max-width: 100%;
+  height: 20px;
+  border-radius: 10px;
+}
+.tag-chip.small .name-field input {
+  height: 18px;
+}
+@supports (field-sizing: content) {
+  .tag-chip .name-field input {
+    width: auto;
+    min-width: 5ch;
+    field-sizing: content;
+  }
+}
+/* Add a tag: a dashed chip after the last one. */
+.tag-chip.chip-add {
+  padding: 0 7px;
+  border: 1px dashed var(--g44);
+  background: transparent;
+  color: var(--text-dim);
+  cursor: pointer;
+}
+.tag-chip.chip-add:hover {
+  border-color: var(--g6a);
+  background: var(--g26);
+  color: var(--text);
+}
+/* Under a finger: taller chips, and a larger arrow. */
+.is-mobile .tag-row {
+  min-height: 40px;
+}
+.is-mobile .tag-chip {
+  height: 30px;
+  border-radius: 15px;
+}
+.is-mobile .tag-chip.small {
+  height: 26px;
+}
+.is-mobile .chip-group {
+  border-radius: 17px;
+}
+.is-mobile .tag-chip.chip-add {
+  padding: 0 11px;
+}
+.is-mobile .tag-row > .icon-btn.note-fold {
+  width: 34px;
+  height: 34px;
+}
+.new-card.hot,
+.new-card:hover {
+  border-color: var(--g6a);
+  background: var(--g26);
+  color: var(--text);
+}
+.new-card:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+/* The same dashed card where another page starts a new thing (a new achievement, a meeting). */
+.new-card {
+  flex: 1;
+  min-height: 64px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: 1.5px dashed var(--g44);
+  /* (As round as the cards it stands with: a note, a card of the weekly notes; 1.83.) */
+  border-radius: 14px;
+  background: transparent;
+  color: var(--ga8);
+  cursor: pointer;
+  transition:
+    border-color 0.2s ease,
+    background 0.2s ease,
+    color 0.2s ease;
+}
+/* How the achievements are grouped: at the right, above the list. */
+/* Over the notes: the filter by tag and Clear filter at the left, Month or Year at the right
+   (1.56). On a phone they wrap. */
+.listv-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: -6px;
+}
+/* All of them as high as each other (1.58): 30 px. */
+.listv-tools > :is(.btn, .seg) {
+  height: 30px;
+}
+.listv-tools > .seg.small button {
+  height: 24px;
+  font-size: 13px;
+}
+.seg.small {
+  margin: 0;
+  padding: 2px;
+  border-radius: 8px;
+}
+.seg.small button {
+  flex: none;
+  height: 24px;
+  padding: 0 10px;
+  border-radius: 6px;
+  font-size: 12px;
+}
+.new-card.hot {
+  border-color: var(--accent);
+}
+/* Add new tag, at the top of the Tags page over the width of the cards (1.56; until then a
+   dashed card after the categories). */
+.tags-head {
+  display: flex;
+  max-width: 1160px;
+  margin: 0 auto 16px;
+}
+.tags-head > .tag-card {
+  flex: 1;
+}
+.tag-ghost {
+  position: fixed;
+  z-index: 90;
+  height: 22px;
+  padding: 0 9px 0 8px;
+  border-radius: 11px;
+  pointer-events: none;
+  box-shadow: 0 8px 24px rgb(0 0 0 / calc(0.5 * var(--sk)));
+}
+.is-dragging,
+.is-dragging * {
+  cursor: grabbing !important;
+}
+/* A name typed in place. */
+.name-field {
+  flex: 1;
+  display: flex;
+  min-width: 0;
+}
+/* The frame of the field stands where the name starts, a full gap after the mark at its left:
+   with a pull to the left it lay on the mark. The name itself has 7 px at its left, as the
+   text in the field (6 px and the line of the frame), so the text does not move. */
+.name-field input {
+  width: 100%;
+  height: 26px;
+  min-width: 0;
+  padding: 0 6px;
+  border: 1px solid var(--accent);
+  border-radius: 6px;
+  background: var(--field);
+  outline: none;
+}
+
+/* ------------------------------------------------------------ the journal (plugins/journal)
+   The seven days of the week to pick
+   from, and one day on the page: its name, its date, a free text without a frame. The locked
+   page: grey lines behind a panel with the four dots of the PIN. */
+
+/* A mark at the end of a tab of the sidebar (lib/plugins.tsx: mark): the lock of the journal. It
+   stands over the end of the tab. What is no button in it lets a click through to the tab (the
+   closed lock: the journal opens); a button is its own (the open lock: lock now). */
+.nav-row {
+  position: relative;
+}
+.nav-row > .nav-item {
+  padding-right: 34px;
+}
+.nav-mark {
+  position: absolute;
+  right: 5px;
+  top: 0;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  color: var(--text-dim);
+  pointer-events: none;
+}
+.nav-row.active .nav-mark {
+  color: var(--accent-text);
+}
+.nav-lock {
+  width: 24px;
+  height: 24px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.nav-mark .icon-btn {
+  position: relative;
+  width: 24px;
+  height: 24px;
+  color: inherit;
+  pointer-events: auto;
+}
+.nav-mark .icon-btn:hover {
+  color: var(--text);
+}
+/* The row stays lit while the pointer is on its button, and a finger has the height of the row. */
+.nav-row:hover > .nav-item:not(.active) {
+  background: var(--g2a);
+}
+.nav-mark .icon-btn::after {
+  content: '';
+  position: absolute;
+  inset: -5px;
+}
+/* A button that ends something for good (Delete journal). */
+.btn.danger {
+  color: var(--danger-text);
+}
+.jr {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+/* The days of the week: the name, the number, and a dot under a day that has a text. */
+.jr-week {
+  flex: none;
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 4px;
+  width: 100%;
+  max-width: 688px;
+  margin: 0 auto;
+  padding: 0 24px 10px;
+  user-select: none;
+}
+.jr-d {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  padding: 6px 0 7px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  cursor: pointer;
+}
+.jr-d:hover:not(:disabled) {
+  background: var(--g2a);
+}
+.jr-d small {
+  font-size: 10.5px;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+}
+.jr-d b {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--gbd);
+}
+.jr-d i {
+  width: 5px;
+  height: 5px;
+  margin-top: 2px;
+  border-radius: 50%;
+}
+.jr-d.has i {
+  background: var(--g7a);
+}
+/* Today is green, as the name of today is everywhere. */
+.jr-d.today small,
+.jr-d.today b {
+  color: var(--brand);
+}
+.jr-d.today small {
+  font-weight: 600;
+}
+.jr-d.today.has i {
+  background: var(--brand);
+}
+.jr-d.sel {
+  background: var(--g26);
+  box-shadow: inset 0 0 0 1px var(--border);
+}
+/* A day that has not come yet. */
+.jr-d:disabled {
+  cursor: default;
+  opacity: 0.45;
+}
+.jr-page {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 14px 24px 28px;
+}
+.jr-col {
+  max-width: 640px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+}
+/* (Its letters: the small headings in capitals, by .pg-h.) */
+.jr-day.today {
+  color: var(--brand);
+}
+/* The journal and Health without a connection: what is written now joins the rest later. */
+.offline-say {
+  margin: 0 0 14px;
+  color: var(--text-dim);
+  font-size: 13px;
+}
+.jr-date {
+  margin: 2px 0 14px;
+  font-size: 24px;
+  font-weight: 600;
+  line-height: 1.25;
+}
+/* The text of a day: a sheet, no frame, also not while it is written in. It grows with its
+   text (JournalView), and the page scrolls. */
+.jr-text {
+  display: block;
+  width: calc(100% + 14px);
+  min-height: 180px;
+  margin: 0 -7px;
+  padding: 4px 6px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  outline: none;
+  resize: none;
+  overflow: hidden;
+  color: var(--text);
+  font-family: var(--font);
+  font-size: 15px;
+  line-height: 1.7;
+}
+.jr-text:focus-visible {
+  outline: none;
+}
+.jr-text::placeholder {
+  color: var(--g7a);
+}
+/* Settings, Journal, Writing: the font and the size of the text (kept on the device). */
+.jr-col.f-serif .jr-text {
+  font-family: Georgia, 'Iowan Old Style', 'Times New Roman', serif;
+}
+.jr-col.f-mono .jr-text {
+  font-family: Consolas, 'Cascadia Mono', 'SF Mono', Menlo, monospace;
+}
+.jr-col.s-small .jr-text {
+  font-size: 13.5px;
+}
+.jr-col.s-large .jr-text {
+  font-size: 17px;
+}
+.jr-words {
+  align-self: flex-end;
+  margin-top: 12px;
+  font-size: 11.5px;
+  color: var(--text-dim);
+}
+/* A phone: a day as high as a finger needs, and less room at the sides. */
+.is-mobile .jr-week {
+  padding: 0 10px 8px;
+}
+.is-mobile .jr-d {
+  padding: 8px 0 9px;
+}
+.is-mobile .jr-page {
+  padding: 8px 18px 24px;
+}
+
+/* The locked page: lines that stand for a page (made up: nothing of the journal is in the page
+   while it is locked), and over them a panel with the lock, the dots and Forgot PIN. */
+.jr-lock {
+  flex: 1;
+  min-height: 0;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  overflow: hidden;
+}
+.jr-veil {
+  position: absolute;
+  inset: 0;
+  padding: 34px max(28px, calc(50% - 320px));
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  filter: blur(6px);
+  opacity: 0.55;
+  pointer-events: none;
+}
+.jr-veil i {
+  flex: none;
+  height: 10px;
+  border-radius: 5px;
+  background: var(--g44);
+}
+.jr-lock-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 22px 28px 18px;
+  border-radius: 14px;
+  text-align: center;
+}
+.jr-lock-ic {
+  width: 52px;
+  height: 52px;
+  display: grid;
+  place-items: center;
+  margin-bottom: 6px;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: var(--panel-2);
+  color: var(--gc9);
+}
+.jr-lock-t {
+  font-size: 16px;
+  font-weight: 600;
+}
+.jr-forgot {
+  margin-top: 10px;
+  border: 0;
+  background: none;
+  color: var(--text-dim);
+  font-size: 12px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.jr-forgot:hover {
+  color: var(--text);
+}
+
+/* The PIN: what it says, four dots, and the pad where a finger types. */
+.pin {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.pin-say {
+  min-height: 19px;
+  font-size: 12.5px;
+  color: var(--text-dim);
+}
+.pin-say.bad {
+  color: var(--danger-text);
+}
+.pin-dots {
+  display: flex;
+  gap: 14px;
+  margin: 12px 0 10px;
+}
+.pin-dots i {
+  width: 13px;
+  height: 13px;
+  border: 1.6px solid var(--g7a);
+  border-radius: 50%;
+}
+.pin-dots i.on {
+  border-color: var(--text);
+  background: var(--text);
+}
+/* A wrong PIN: red, and a shake (motion.css). While a wait runs they are faint. */
+.pin-dots.bad i {
+  border-color: var(--danger);
+  background: var(--danger);
+}
+.pin-dots.off {
+  opacity: 0.4;
+}
+.pin-pad {
+  display: grid;
+  grid-template-columns: repeat(3, 72px);
+  gap: 10px;
+  margin-top: 6px;
+}
+.pin-pad button {
+  height: 54px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: var(--panel-2);
+  font-size: 21px;
+  cursor: pointer;
+}
+.pin-pad button.quiet {
+  border-color: transparent;
+  background: transparent;
+  color: var(--text-dim);
+}
+.pin-pad button:active:not(:disabled) {
+  background: var(--accent-bg);
+}
+.pin-pad button:disabled {
+  opacity: 0.4;
+}
+.pin-dialog {
+  display: flex;
+  justify-content: center;
+  padding: 4px 0 8px;
+}
+/* A time that is typed (the reminder to write). */
+.field.jr-time {
+  width: 76px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ------------------------------------------------------------ Health (the plugin `cycle`)
+   A month of days: a day is red
+   when it was a period day, violet when it had a migraine, and half of each when both; a day that
+   is likely a period day has a dashed frame. Today and the few numbers stand next to the month,
+   on a phone under it. */
+.cy {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  justify-content: center;
+  overflow-y: auto;
+}
+.cy-main {
+  flex: 1;
+  min-width: 0;
+  max-width: 860px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 4px 16px 16px;
+}
+.cy-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 4px;
+  user-select: none;
+}
+/* (The names of the days are labels, as over the days of the calendar.) */
+.cy-h {
+  padding-bottom: 2px;
+  text-align: center;
+  font-size: 10.5px;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+}
+.cy-d {
+  --pc: color-mix(in srgb, var(--period) 46%, var(--g23));
+  --mc: color-mix(in srgb, var(--migraine) 46%, var(--g23));
+  /* As high as the window lets the six weeks be. */
+  height: clamp(52px, calc((100vh / var(--zoom, 1) - 190px) / 6), 96px);
+  display: flex;
+  align-items: flex-start;
+  padding: 6px 8px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--g23);
+  color: var(--gc9);
+  font-size: 12px;
+  cursor: pointer;
+}
+.cy-d b {
+  font-weight: 500;
+}
+.cy-d:hover:not(:disabled),
+.cy-d.open {
+  box-shadow: inset 0 0 0 1px var(--border);
+}
+.cy-d.open {
+  box-shadow: inset 0 0 0 1.5px var(--accent);
+}
+.cy-d.p {
+  background: var(--pc);
+  color: var(--text);
+}
+.cy-d.m {
+  background: var(--mc);
+  color: var(--text);
+}
+.cy-d.p.m {
+  background: linear-gradient(135deg, var(--pc) 50%, var(--mc) 50%);
+}
+/* A day that is likely a period day (the estimate). */
+.cy-d.likely {
+  outline: 1.5px dashed var(--period);
+  outline-offset: -2px;
+}
+.cy-d.likely.m {
+  background: linear-gradient(135deg, var(--g23) 50%, var(--mc) 50%);
+}
+/* A day of the month before or after, and a day that has not come yet. */
+.cy-d.out {
+  opacity: 0.45;
+}
+.cy-d:disabled {
+  cursor: default;
+}
+/* Today: its number green, as the name of today is everywhere; on a filled day it has a ground of its own. */
+.cy-d.today b {
+  margin: -1px -5px;
+  padding: 1px 5px;
+  border-radius: 8px;
+  background: var(--brand);
+  color: var(--panel-2);
+  font-weight: 700;
+}
+.cy-rail {
+  flex: none;
+  width: 244px;
+  padding: 4px 16px 16px;
+  border-left: 1px solid var(--border-2);
+  display: flex;
+  flex-direction: column;
+}
+.cy-rail > div {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 12px 0;
+}
+.cy-rail > div:first-child {
+  padding-top: 2px;
+}
+.cy-rail > div + div {
+  border-top: 1px solid var(--border-2);
+}
+.cy-rail b {
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+.cy-rail small {
+  font-size: 12px;
+  color: var(--text-dim);
+}
+.cy-cap {
+  margin-bottom: 2px;
+}
+.cy-cap.today {
+  color: var(--brand);
+}
+.cy-togs {
+  display: flex;
+  flex-direction: column;
+  margin-top: 4px;
+}
+.cy-tog {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 40px;
+  cursor: pointer;
+}
+.cy-tog .switch {
+  margin-left: auto;
+}
+.cy-ic {
+  display: inline-flex;
+}
+.cy-ic.per {
+  color: var(--period);
+}
+.cy-ic.mig {
+  color: var(--migraine);
+}
+.cy-rail > .cy-two {
+  flex-direction: row;
+  gap: 0;
+}
+.cy-two > span {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+/* A phone: the next period over the month. */
+.cy-sum {
+  min-height: 32px;
+  display: flex;
+  align-items: center;
+  gap: 2px 10px;
+  padding: 0 2px 4px;
+}
+.cy-sum b {
+  font-size: 16px;
+  font-weight: 600;
+}
+.cy-sum span {
+  font-size: 12.5px;
+  color: var(--text-dim);
+}
+/* The locked page: a month of empty days behind the panel (made up: nothing of Health is in the
+   page while it is locked). */
+.cy-veil {
+  position: absolute;
+  inset: 0;
+  padding: 30px max(20px, calc(50% - 380px));
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  grid-auto-rows: minmax(0, 1fr);
+  gap: 6px;
+  filter: blur(5px);
+  opacity: 0.5;
+  pointer-events: none;
+}
+.cy-veil i {
+  border-radius: 10px;
+  background: var(--g33);
+}
+/* Settings, Health: the usual cycle, a number that is typed. */
+.cy-days {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--text-dim);
+}
+.cy-days .field {
+  width: 52px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+/* One column (a phone): the month, then today and the numbers under it. */
+.is-mobile .cy {
+  flex-direction: column;
+  justify-content: flex-start;
+}
+.is-mobile .cy-main {
+  flex: none;
+  max-width: none;
+  padding: 0 12px 10px;
+}
+.is-mobile .cy-d {
+  height: clamp(40px, calc((100vh / var(--zoom, 1) - 430px) / 6), 64px);
+  padding: 4px 6px;
+  border-radius: 8px;
+  font-size: 11.5px;
+}
+.is-mobile .cy-rail {
+  width: auto;
+  padding: 0 14px 16px;
+  border-left: 0;
+  border-top: 1px solid var(--border-2);
+}
+.is-mobile .cy-rail > div,
+.is-mobile .cy-rail > div:first-child {
+  padding: 10px 0;
+}
+.is-mobile .cy-togs {
+  flex-direction: row;
+  gap: 16px;
+}
+.is-mobile .cy-tog {
+  flex: 1;
+  gap: 8px;
+}
+.is-mobile .cy-rail b {
+  font-size: 18px;
+}
+
+/* ------------------------------------------------------------ Consistency (the plugin `consistency`)
+   The week as day rings, a card for each
+   routine with its ring (and the last days of a daily one as a chain), the line of Consistency and
+   the streak. All of it is green: a routine has no tag. */
+.cs {
+  max-width: 900px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.cs .month-h {
+  margin: 0 0 8px 4px;
+}
+.cs-ring {
+  position: relative;
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+}
+.cs-ring svg {
+  display: block;
+}
+.cs-ring circle {
+  fill: none;
+  transition:
+    stroke 0.25s ease,
+    stroke-opacity 0.25s ease;
+}
+.cs-ring .off {
+  stroke: var(--g2e);
+}
+.cs-ring .on {
+  stroke: var(--cs, var(--brand));
+  stroke-linecap: round;
+}
+/* (A round end shows as a dot also at nothing.) */
+.cs-ring .none {
+  stroke-opacity: 0;
+}
+.cs-in {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: var(--cs, var(--brand));
+}
+/* The colour of a group: daily routines (and the days) green, weekly ones orange, monthly ones blue. */
+.cs-group[data-cadence='week'] {
+  --cs: var(--cs-week);
+}
+.cs-group[data-cadence='month'] {
+  --cs: var(--cs-month);
+}
+/* (Not done: what stands in the ring is quiet, and how far a week or a month is, is a light grey.) */
+.cs-card:not(.done) .cs-in {
+  color: var(--text-dim);
+}
+.cs-card:not(.done) .on {
+  stroke: var(--g8a);
+}
+.cs-in b {
+  font-size: 12px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.cs-week {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 18px;
+  padding: 4px 0 6px;
+}
+/* A day of the week: a click shows it (the one that shows is larger), one that has not come is off. */
+.cs-day {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-dim);
+  cursor: pointer;
+}
+.cs-day:hover:not(:disabled, .sel) .off {
+  stroke: var(--g44);
+}
+.cs-day.sel {
+  color: var(--text);
+}
+.cs-day.today {
+  color: var(--brand);
+}
+.cs-day:disabled {
+  cursor: default;
+  opacity: 0.6;
+}
+.cs-cards {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 10px;
+}
+.cs-card {
+  position: relative;
+  min-width: 0;
+  min-height: 64px;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  align-content: space-between;
+  gap: 9px 11px;
+  padding: 10px 12px 11px;
+  border-radius: 14px;
+  font: inherit;
+  color: var(--text);
+  text-align: left;
+}
+button.cs-card {
+  cursor: pointer;
+}
+button.cs-card:hover {
+  border-color: var(--g4a);
+}
+.cs-tap {
+  display: inline-flex;
+}
+.cs-name {
+  min-width: 0;
+  font-weight: 500;
+  line-height: 1.3;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+.cs-card.done .cs-name {
+  color: var(--text-dim);
+}
+.cs-card.dragging {
+  opacity: 0.35;
+}
+/* Where a dragged card lands: a line before or after a card, or at the start of a group that has
+   none. The dashed line of a group stays as it is under the pointer. */
+.cs-card:is(.ins-before, .ins-after)::after,
+.cs-cards.land::after {
+  content: '';
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  left: -8px;
+  width: 3px;
+  border-radius: 2px;
+  background: var(--accent);
+}
+.cs-card.ins-after::after {
+  left: auto;
+  right: -8px;
+}
+.is-dragging .cs-new {
+  pointer-events: none;
+}
+/* The chain of a daily routine: a dot for each day. */
+.cs-chain {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  height: 11px;
+}
+.cs-chain i {
+  flex: 0 1 9px;
+  height: 9px;
+  border-radius: 5px;
+  background: var(--g2e);
+  display: grid;
+  place-items: center;
+}
+.cs-chain .l-full {
+  background: var(--brand);
+}
+.cs-chain .l-now {
+  background: none;
+  box-shadow: inset 0 0 0 1.5px var(--brand);
+}
+.cs-chain .l-rest {
+  background: none;
+  color: var(--text-dim);
+}
+.cs-chain .l-rest svg {
+  flex: none;
+}
+/* The day that is picked, when it is not today. */
+.cs-chain .at {
+  outline: 1.5px solid var(--text);
+  outline-offset: 1px;
+}
+/* A new routine: a low dashed line under the cards of its group (a card of its own would often
+   stand alone in a row and push the line of Consistency down). */
+.new-card.cs-new {
+  grid-column: 1 / -1;
+  min-height: 34px;
+  border-radius: 12px;
+  font-size: 12.5px;
+}
+.cs-sum {
+  margin-top: 4px;
+  padding: 14px 18px 10px 14px;
+  border-radius: 14px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 10px 26px;
+}
+/* The heading of the line, and at its right the rolling means of the last week and month. */
+.cs-graph {
+  min-width: 0;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: baseline;
+  column-gap: 16px;
+}
+.cs-legend {
+  justify-self: end;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  font-size: 11.5px;
+  color: var(--text-dim);
+}
+.cs-legend > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+.cs-legend i {
+  width: 12px;
+  height: 2px;
+  border-radius: 1px;
+  background: var(--c);
+}
+.cs-legend b {
+  font-weight: 600;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+.cs-line {
+  grid-column: 1 / -1;
+  min-width: 0;
+  height: 132px;
+}
+.cs-line svg {
+  display: block;
+}
+.cs-line text {
+  font-size: 11px;
+  fill: var(--text-dim);
+}
+.cs-rule {
+  stroke: var(--border-2);
+}
+.cs-area {
+  fill: var(--brand);
+  fill-opacity: 0.12;
+}
+.cs-curve {
+  fill: none;
+  stroke: var(--brand);
+  stroke-width: 2.25;
+  stroke-linecap: round;
+}
+/* (The way to today, which is not over.) */
+.cs-curve.open {
+  stroke-dasharray: 1 6;
+}
+.cs-now {
+  fill: var(--brand);
+}
+/* The rolling means: thinner lines under the line of the days, a dot at their end. */
+.cs-avg {
+  fill: none;
+  stroke: var(--c);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+}
+.cs-avg-end {
+  fill: var(--c);
+}
+:is(.cs-legend, .cs-line) .week {
+  --c: var(--cs-week);
+}
+:is(.cs-legend, .cs-line) .month {
+  --c: var(--cs-month);
+}
+/* The streak: days, weeks and months, one row each with the dot of its colour and one size,
+    apart from the line by a thin line. */
+.cs-streak {
+  min-width: 150px;
+  padding-left: 22px;
+  border-left: 1px solid var(--border-2);
+}
+.cs-streak .month-h {
+  margin-left: 0;
+}
+.cs-runs {
+  display: grid;
+  gap: 8px;
+}
+.cs-run {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.cs-run.day {
+  --c: var(--brand);
+}
+.cs-run.week {
+  --c: var(--cs-week);
+}
+.cs-run.month {
+  --c: var(--cs-month);
+}
+.cs-run-h {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.cs-run-h i {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 4px;
+  background: var(--c);
+}
+/* (On the PC the unit says what a count is; the word is for a phone.) */
+.cs-run-h span {
+  display: none;
+}
+.cs-run b {
+  font-size: 19px;
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.cs-run b.zero {
+  color: var(--text-dim);
+}
+.cs-run b.none {
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--text-dim);
+}
+.cs-run small {
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--text-dim);
+}
+/* Settings: a share that is typed. */
+.cs-pct {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--text-dim);
+}
+.cs-pct .field {
+  width: 52px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.is-mobile .cs-week {
+  gap: 10px;
+}
+.is-mobile .cs-cards {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.is-mobile .cs-card {
+  padding: 9px 10px 10px;
+  gap: 9px;
+}
+.is-mobile .cs-chain {
+  gap: 3px;
+}
+.is-mobile .cs-chain i {
+  flex-basis: 8px;
+  height: 8px;
+}
+.is-mobile .cs-sum {
+  align-items: baseline;
+  gap: 8px 12px;
+  padding: 10px 12px;
+}
+/* One column: the name at the left and the number at the right, over the whole width of the line. */
+.is-mobile .cs-graph {
+  display: contents;
+}
+.is-mobile .cs-graph .month-h {
+  margin: 0 0 0 4px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.is-mobile .cs-line {
+  grid-column: 1 / -1;
+  grid-row: 2;
+}
+/* (The means under the line: next to the streak they would not fit.) */
+.is-mobile .cs-legend {
+  grid-column: 1 / -1;
+  grid-row: 3;
+  justify-self: start;
+  margin-left: 4px;
+}
+/* The streak as a row of three under the line: the dot and the name over each count. */
+.is-mobile .cs-streak {
+  grid-column: 1 / -1;
+  grid-row: 4;
+  min-width: 0;
+  padding: 10px 0 2px;
+  border-left: 0;
+  border-top: 1px solid var(--border-2);
+}
+.is-mobile .cs-streak .month-h {
+  display: none;
+}
+.is-mobile .cs-runs {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0;
+}
+.is-mobile .cs-run {
+  flex-direction: column;
+  gap: 3px;
+}
+.is-mobile .cs-run + .cs-run {
+  border-left: 1px solid var(--border-2);
+}
+.is-mobile .cs-run-h span {
+  display: inline;
+}
+.is-mobile .cs-run small {
+  display: none;
+}
+.is-mobile .cs-run b {
+  font-size: 22px;
+}
+.is-mobile .cs-run b.none {
+  font-size: 14px;
+  line-height: 26px;
+}
+
+/* ------------------------------------------------------------ Fitness
+   What the Garmin watch has measured: the day as cards or as
+   one line of time, the week as a row for each day, the trends as charts. A plot is an svg drawn
+   at the width it has (src/plugins/fitness/Plot.tsx). */
+.ft {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  /* (Room for a card that lifts.) */
+  padding: 4px 16px 20px;
+}
+.ft-in {
+  max-width: 1240px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.page-line .seg.small {
+  flex: none;
+}
+.ft-tools {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+.ft-none {
+  padding: 48px 0;
+  text-align: center;
+  color: var(--text-dim);
+}
+.ft-err {
+  text-align: center;
+  color: var(--danger-text);
+}
+.ft-bad {
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.ft-wait {
+  display: flex;
+  justify-content: center;
+  padding: 4px 0;
+}
+.ft-connect {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+}
+.empty-state .ft-connect {
+  max-width: 440px;
+  justify-content: center;
+}
+.ft-connect .field {
+  flex: 1 1 200px;
+  height: 32px;
+}
+.ft-connect a {
+  flex-basis: 100%;
+  font-size: 12px;
+}
+
+/* A plot. */
+.ft-plot {
+  display: block;
+  width: 100%;
+  overflow: visible;
+  touch-action: pan-y;
+}
+.ft-plot text {
+  font-size: 10.5px;
+  fill: var(--text-dim);
+  font-variant-numeric: tabular-nums;
+}
+.ft-plot text.in {
+  font-size: 11px;
+  fill: var(--accent-text);
+}
+.ft-plot .gr {
+  stroke: var(--border-2);
+  stroke-width: 1;
+}
+.ft-plot .goal {
+  stroke: var(--g7a);
+  stroke-width: 1;
+  stroke-dasharray: 2 3;
+}
+.ft-plot .cross {
+  stroke: var(--g7a);
+  stroke-width: 1;
+}
+.ft-plot .now {
+  stroke: var(--danger);
+  stroke-width: 1.5;
+}
+.ft-plot .band {
+  fill: rgb(var(--lift) / 0.07);
+}
+
+/* The seven days over the day, those of the journal; a dot: a day with an activity. */
+.ft-strip {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 4px;
+  user-select: none;
+}
+.ft-strip .jr-d.act i {
+  background: var(--fit-move);
+}
+
+/* The heading of a card, its number, the words under it. */
+.ft-h {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.ft-h > svg {
+  flex: none;
+  color: var(--c);
+}
+.ft-cap {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ft-r {
+  margin-left: auto;
+  white-space: nowrap;
+  font-size: 12px;
+  color: var(--text-dim);
+  font-variant-numeric: tabular-nums;
+}
+.ft-v {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 0 6px;
+}
+.ft-v > b {
+  font-size: 24px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+.ft-v small {
+  font-size: 12px;
+  color: var(--text-dim);
+}
+.ft-v em {
+  font-style: normal;
+  font-weight: 600;
+  color: var(--text);
+}
+.ft-s {
+  min-height: 17px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 12px;
+  color: var(--text-dim);
+}
+
+/* The cards of a day: four next to each other, the large ones two wide. */
+.ft-tiles {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-auto-flow: dense;
+  gap: 10px;
+}
+.ft-tile {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--panel);
+}
+.ft-tile.wide {
+  grid-column: span 2;
+}
+.ft-tile.can {
+  cursor: pointer;
+  transition:
+    translate 0.18s ease,
+    border-color 0.18s ease;
+}
+.ft-tile.can:hover {
+  border-color: var(--g44);
+}
+.ft-c {
+  margin-top: auto;
+  padding-top: 8px;
+}
+/* Parts of a whole: the night, the stress of a day, the heart rate zones. */
+.ft-stages {
+  display: flex;
+  gap: 2px;
+  height: 12px;
+  margin: 8px 0 6px;
+}
+.ft-stages i {
+  min-width: 2px;
+  border-radius: 3px;
+}
+.ft-key,
+.ft-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 14px;
+  font-size: 12px;
+  color: var(--text-dim);
+  font-variant-numeric: tabular-nums;
+}
+.ft-key span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+.ft-key i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--c);
+}
+.ft-key em {
+  font-style: normal;
+  color: var(--text);
+}
+.ft-facts {
+  padding-top: 6px;
+}
+.ft-facts span {
+  white-space: nowrap;
+}
+.ft-facts b {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+/* The day as one line of time. */
+.ft-lanes {
+  overflow: hidden;
+  padding: 2px 16px 4px 14px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--panel);
+}
+.ft-lane {
+  display: grid;
+  grid-template-columns: 150px minmax(0, 1fr);
+  align-items: center;
+  gap: 14px;
+  padding: 8px 0;
+}
+.ft-lane + .ft-lane {
+  border-top: 1px solid var(--border-2);
+}
+.ft-lane-h {
+  min-width: 0;
+}
+.ft-lane .ft-v {
+  min-height: 24px;
+  flex-wrap: nowrap;
+}
+.ft-lane .ft-v > b {
+  font-size: 18px;
+}
+.ft-lane .ft-v small {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* The week: a row for each day. */
+.ft-week {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.ft-row {
+  display: grid;
+  grid-template-columns: var(--cols);
+  align-items: center;
+  gap: 18px;
+  min-height: 62px;
+  padding: 7px 12px;
+  border: 0;
+  border-top: 1px solid var(--border-2);
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+}
+.ft-row:hover:not(:disabled, .head, .foot) {
+  background: var(--g26);
+}
+.ft-row:disabled,
+.ft-row.foot {
+  cursor: default;
+}
+.ft-row:disabled .ft-dn {
+  opacity: 0.45;
+}
+.ft-row.head {
+  min-height: 30px;
+  padding-block: 0;
+  border-top: 0;
+  cursor: default;
+}
+.ft-row.head .ft-h {
+  padding: 0;
+  border: 0;
+  background: none;
+  text-align: left;
+  cursor: pointer;
+}
+.ft-row.head .ft-cap {
+  letter-spacing: 0.08em;
+}
+.ft-row.today {
+  border-top-color: transparent;
+  border-radius: 10px;
+  background: var(--panel);
+  box-shadow: 0 0 0 1px var(--border);
+}
+.ft-row.today + .ft-row {
+  border-top-color: transparent;
+}
+.ft-row.foot {
+  min-height: 44px;
+}
+.ft-row.foot small {
+  font-size: 11px;
+  color: var(--text-dim);
+  white-space: nowrap;
+}
+.ft-dn small {
+  display: block;
+  font-size: 10.5px;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+}
+.ft-dn b {
+  font-size: 17px;
+  font-weight: 600;
+}
+.ft-row.today .ft-dn :is(small, b) {
+  color: var(--brand);
+}
+.ft-cell {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  font-variant-numeric: tabular-nums;
+}
+.ft-ln {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px;
+  white-space: nowrap;
+}
+.ft-row b {
+  font-weight: 600;
+}
+.ft-ln b {
+  font-size: 14px;
+}
+.ft-ln small {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: 11.5px;
+  color: var(--text-dim);
+}
+.ft-track {
+  position: relative;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--g2a);
+}
+.ft-track i {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  border-radius: 3px;
+  background: var(--c);
+}
+.ft-track .u {
+  background: var(--g44);
+}
+.ft-track .p {
+  top: -2px;
+  bottom: auto;
+  width: 10px;
+  height: 10px;
+  margin-left: -5px;
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px var(--panel-2);
+}
+/* An activity, in the look of an event of the calendar. */
+.ft-chips {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.ft-act {
+  position: relative;
+  min-width: 0;
+  min-height: 24px;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 2px 9px 2px 15px;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--fit-move) 20%, var(--panel));
+  font-size: 12.5px;
+  white-space: nowrap;
+}
+.ft-act::before {
+  content: '';
+  position: absolute;
+  left: 6px;
+  top: 5px;
+  bottom: 5px;
+  width: 3px;
+  border-radius: 2px;
+  background: var(--fit-move);
+}
+.ft-act svg {
+  flex: none;
+  color: var(--ga8);
+}
+.ft-act span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ft-act small {
+  margin-left: auto;
+  font-size: 11.5px;
+  color: var(--ga8);
+}
+.ft-nums {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(44px, 1fr);
+  gap: 4px;
+  font-size: 12.5px;
+}
+.ft-nums > span:last-child {
+  justify-self: end;
+}
+.ft-nums > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+}
+.ft-nums svg {
+  color: var(--c);
+}
+
+/* The trends: a chart for each measure. */
+.ft-charts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.ft-chart {
+  min-width: 0;
+  padding: 11px 14px 8px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--panel);
+  transition: border-color 0.4s ease;
+}
+/* (The one a card was clicked for.) */
+.ft-chart.hot {
+  border-color: var(--accent);
+}
+.ft-chart .ft-h {
+  margin-bottom: 8px;
+}
+.ft-chart .ft-r b {
+  margin-left: 4px;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+/* A narrower window: two cards next to each other, the week without its air. */
+@media (max-width: 1080px) {
+  .ft-tiles {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .ft-row {
+    gap: 12px;
+  }
+}
+@media (max-width: 860px) {
+  .ft-charts {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+/* One column (a phone). */
+.is-mobile .ft {
+  padding: 4px 12px 16px;
+}
+.is-mobile .ft-tools .seg.small button {
+  height: 30px;
+}
+.is-mobile .ft-tiles {
+  gap: 8px;
+}
+.is-mobile .ft-tile {
+  padding: 10px 12px;
+}
+.is-mobile .ft-cap {
+  letter-spacing: 0.06em;
+}
+.is-mobile .ft-lanes {
+  padding: 2px 12px 4px;
+}
+.is-mobile .ft-lane {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 4px;
+}
+.is-mobile .ft-lane-h {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.is-mobile .ft-lane .ft-v {
+  min-width: 0;
+}
+.is-mobile .ft-lane .ft-v > b {
+  font-size: 16px;
+}
+.ft-week.slim .ft-row {
+  grid-template-columns: 34px minmax(0, 1fr);
+  gap: 8px;
+  padding: 9px 8px;
+}
+.ft-week.slim .ft-chips {
+  gap: 4px;
+}
+
+/* Settings, Notifications: a card for each plugin that tells something, its name at the top and
+   its parts under it (views/NotificationsSettings.tsx). */
+.nt-card:has(.nt-body:empty) {
+  display: none;
+}
+/* Windows has notifications off (components/WindowsOff.tsx):
+   the warning over the cards. */
+.set-card.nt-warn {
+  flex-flow: row wrap;
+  align-items: center;
+  gap: 10px 12px;
+  padding: 12px 12px 12px 16px;
+  border-color: var(--warn-border);
+}
+.nt-warn-ico {
+  flex: none;
+  display: flex;
+  color: var(--cs-week);
+}
+.is-mobile .nt-warn .btn {
+  flex: 1 1 100%;
+  justify-content: center;
+}
+.nt-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.nt-body {
+  display: flex;
+  flex-direction: column;
+}
+.nt-body .pl-sec:first-child {
+  border-top: 0;
+  padding-top: 0;
+}
+
+/* ------------------------------------------------------------ settings */
+
+.setv-in {
+  max-width: 680px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.set-card {
+  padding: 16px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.set-card p {
+  line-height: 1.5;
+}
+.set-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  min-height: 32px;
+}
+/* The buttons at the end of a row: one group, so they stay on one line with each other. */
+.set-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-left: auto;
+}
+/* A row that has a menu (right click, or touch and hold): a calendar, a name. */
+.set-item {
+  margin: 0 -6px;
+  padding: 0 6px;
+  border-radius: 6px;
+}
+.set-item:hover {
+  background: var(--g26);
+}
+/* The categories at the left (the rows of the sidebar), the options of one at the right. */
+.setv.split {
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 20px;
+}
+.set-nav {
+  flex: none;
+  width: 190px;
+  position: sticky;
+  top: 0;
+  user-select: none;
+}
+.setv.split .setv-in {
+  flex: 1;
+  min-width: 0;
+}
+/* On the phone: the categories in a row above the options. */
+.setv .seg {
+  margin: 0 0 12px;
+}
+.setv .seg {
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.setv .seg button {
+  flex: 1 0 auto;
+  padding: 0 8px;
+  white-space: nowrap;
+}
+/* The categories on a phone (1.60): icons that share the width, and the open one with its
+   name at its own width. All of them fit 375 px, so nothing scrolls. */
+.setv .seg.set-tabs {
+  overflow: hidden;
+}
+.setv .seg.set-tabs button {
+  flex: 1 1 0;
+  min-width: 0;
+  height: 36px;
+  padding: 0 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+.setv .seg.set-tabs button.active {
+  flex: 0 0 auto;
+  padding: 0 12px;
+}
+.setv .seg.set-tabs svg {
+  flex: none;
+}
+/* An option with a switch: a line between two of them. */
+.set-switches {
+  display: flex;
+  flex-direction: column;
+}
+.set-switch {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 12px 0;
+  cursor: pointer;
+}
+.set-switch:last-child {
+  padding-bottom: 2px;
+}
+.set-switch + .set-switch {
+  border-top: 1px solid var(--border-2);
+}
+.set-switch .set-text {
+  flex: 1;
+  line-height: 1.45;
+}
+.set-switch.off {
+  cursor: default;
+}
+/* An option with a few choices (Motion, Contrast, how long before an event): its name at the
+   left, the choices at the right; under the name where the row is narrow. */
+.set-opt {
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  cursor: default;
+}
+.set-switch.set-opt .set-text {
+  flex: 1 1 180px;
+}
+.seg.small button.seg-icon {
+  width: 36px;
+  padding: 0;
+  display: grid;
+  place-items: center;
+}
+/* Alert time (1.62): a bell and Start, then "5 min" and the others; several can be picked. At
+   the right of its name on the PC, under it on a phone, where the buttons share the width. */
+.seg.small.alerts button {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 0 9px;
+  font-variant-numeric: tabular-nums;
+}
+.set-opt.alert-row {
+  flex-wrap: nowrap;
+}
+.is-mobile .set-opt.alert-row {
+  flex-wrap: wrap;
+}
+.is-mobile .seg.small.alerts {
+  flex: 1 1 100%;
+}
+.is-mobile .seg.small.alerts button {
+  flex: 1 1 0;
+  justify-content: center;
+  height: 32px;
+  padding: 0 4px;
+}
+/* On a touch device (no tips) an icon has its word next to it, and the choices take a row of
+   their own under the name, each as wide as the others and high enough for a finger (1.59). */
+.seg.small.words {
+  flex: 1 1 100%;
+}
+.seg.small.words button {
+  flex: 1 1 0;
+  height: 32px;
+  padding: 0 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+.seg.small.words button svg {
+  flex: none;
+}
+.seg.small button:disabled {
+  cursor: default;
+}
+.set-opt.off .seg {
+  opacity: 0.5;
+}
+/* The bin at the right of a calendar: quiet until the pointer is on the row. */
+.icon-btn.row-bin {
+  width: 28px;
+  height: 28px;
+  margin-left: auto;
+  color: var(--text-dim);
+  opacity: 0.5;
+  transition: opacity 0.12s ease;
+}
+/* In a narrow row the bin stays at the right of the name, and the tag goes under them. */
+@media (max-width: 560px) {
+  .set-item .row-bin {
+    order: 1;
+  }
+  .set-item .row-bin ~ *,
+  .set-item:has(.row-bin) .tag-drop {
+    order: 2;
+  }
+}
+.set-item:hover .row-bin,
+.row-bin:focus-visible {
+  opacity: 1;
+}
+.icon-btn.row-bin:hover {
+  background: rgba(255, 90, 78, 0.16);
+  color: var(--danger-text);
+}
+.set-switch.off .set-text {
+  opacity: 0.5;
+}
+.switch:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+/* ------------------------------------------------------------ Settings, Plugins
+   Each tab of Bento is a plugin (lib/plugins.tsx; views/PluginsSettings.tsx).
+   A plugin is a row: the handle for the order of the
+   tabs, its icon, what it is and who made it, its switch. On a PC each row is a card, and an
+   arrow at its end opens the settings of the plugin inside the card. In one column the rows
+   are one list, and a row opens the page of its plugin. */
+.pl-list {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+}
+.pl-list.cards {
+  gap: 16px;
+}
+.pl-card {
+  padding: 12px 14px 12px 12px;
+  gap: 0;
+}
+.pl-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+.pl-list.rows .pl-item {
+  padding: 10px 0;
+}
+.pl-list.rows .pl-item + .pl-item {
+  border-top: 1px solid var(--border-2);
+}
+.pl-list.rows .pl-item:first-child {
+  padding-top: 0;
+}
+.pl-list.rows .pl-item:last-child {
+  padding-bottom: 2px;
+}
+/* The handle: the six dots of a task. It always shows here: the order is what this page is for. */
+.pl-grip {
+  flex: none;
+  width: 16px;
+  height: 28px;
+  margin-right: -4px;
+  display: grid;
+  place-items: center;
+  border-radius: 4px;
+  color: var(--g5e);
+  cursor: grab;
+  touch-action: none;
+}
+.pl-grip:hover {
+  color: var(--text);
+}
+.pl-ico {
+  flex: none;
+  width: 32px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  border-radius: 8px;
+  background: var(--g26);
+  color: var(--gd6);
+}
+.pl-text {
+  flex: 1;
+  line-height: 1.45;
+}
+/* Who made it: under what it is, a little smaller. */
+.pl-by {
+  font-size: 11.5px;
+  color: var(--text-dim);
+}
+/* A plugin that is off: dim, but its switch stays as it is. */
+.pl-row.off > :is(.pl-ico, .pl-text) {
+  opacity: 0.5;
+}
+/* The arrow that opens the settings of a plugin; a plugin without settings keeps its room, so
+   the switches stand under each other. */
+.pl-fold {
+  flex: none;
+  width: 32px;
+}
+/* The settings of a plugin inside its card: parts with a small heading in capitals (its
+   letters: by .pg-h), a line between them. */
+.pl-body {
+  display: flex;
+  flex-direction: column;
+  margin: 12px 2px 0 28px;
+}
+.pl-sec {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 14px 0;
+  border-top: 1px solid var(--border-2);
+}
+.pl-sec:last-child {
+  padding-bottom: 4px;
+}
+.pl-sec h4 {
+  margin: 0;
+}
+.pl-sec p {
+  line-height: 1.5;
+}
+/* While a plugin is dragged by its handle: it fades, and a line shows where it lands. */
+.pl-card.dragging,
+.pl-item.dragging {
+  opacity: 0.4;
+}
+.pl-drop {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 0;
+  border-top: 2px solid var(--accent);
+  border-radius: 2px;
+  translate: 0 -1px;
+  pointer-events: none;
+  z-index: 2;
+}
+/* A card that is one switch (Drag tabs in the sidebar): the room around it is the card's. */
+.pl-alone .set-switch {
+  padding: 0;
+}
+/* A tab that is dragged in the sidebar (lib/tabDrag.ts): it fades, and a copy follows the pointer. */
+.nav [data-tab].dragging {
+  opacity: 0.4;
+}
+.nav-ghost {
+  position: fixed;
+  z-index: 90;
+  border-radius: 6px;
+  background: var(--g2c);
+  box-shadow:
+    0 0 0 1px var(--border),
+    0 8px 24px rgb(0 0 0 / calc(0.45 * var(--sk)));
+  pointer-events: none;
+}
+.dragging-plugin,
+.dragging-plugin * {
+  cursor: grabbing !important;
+  user-select: none;
+}
+/* Settings, Hosting (views/HostingSettings.tsx): the two places the data can be. */
+.pickboxes {
+  display: grid;
+  gap: 8px;
+}
+.pickbox {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  width: 100%;
+  padding: 13px 14px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--panel);
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.pickbox:hover {
+  background: var(--g23);
+}
+.pickbox.on {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent);
+}
+.pickbox svg {
+  flex: none;
+  margin-top: 1px;
+}
+.pickbox b,
+.pickbox .dim {
+  display: block;
+}
+.pickbox b {
+  font-weight: 600;
+}
+.ok-text,
+.bad-text {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 20px;
+  margin: 0;
+  color: var(--brand);
+}
+.bad-text {
+  color: var(--danger-text);
+}
+.host-qr {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 18px;
+  padding: 12px 0;
+}
+.host-qr > svg {
+  flex: none;
+  width: 148px;
+  height: 148px;
+}
+.host-at {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 6px;
+}
+.host-at code {
+  overflow-wrap: anywhere;
+}
+.host-server {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.host-server .field {
+  flex: 1;
+  min-width: 0;
+}
+/* The four numbers that this PC and the new device both show. */
+.join-code {
+  margin: 6px 0 2px;
+  padding-left: 0.2em;
+  font-size: 40px;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.join-name {
+  margin: 0 0 6px;
+  text-align: center;
+}
+.move-bar {
+  height: 4px;
+  margin: 14px 0 10px;
+  border-radius: 4px;
+  background: var(--g2e);
+  overflow: hidden;
+}
+.move-bar i {
+  display: block;
+  height: 100%;
+  border-radius: 4px;
+  background: var(--accent);
+  transition: width 0.3s ease-out;
+}
+/* Choices of a dialog under each other. */
+.dialog .stack {
+  display: grid;
+  gap: 8px;
+  margin-top: 14px;
+}
+.dialog .stack .btn {
+  justify-content: center;
+}
+/* One column: back from the page of a plugin to the list. */
+.pl-back {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 32px;
+  margin-bottom: -4px;
+  padding: 0 10px 0 4px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text-dim);
+  cursor: pointer;
+}
+.pl-back:hover {
+  background: var(--g2a);
+  color: var(--text);
+}
+.pl-go {
+  flex: none;
+  color: var(--text-dim);
+}
+.is-mobile .pl-row {
+  gap: 10px;
+}
+/* Under a finger: the handle is as high as its row. */
+.is-mobile .pl-grip {
+  width: 22px;
+  height: 40px;
+  margin-left: -6px;
+}
+.is-mobile .pl-back {
+  height: 36px;
+}
+/* ------------------------------------------------------------ phone */
+
+/* A phone on its side with the keyboard up: the page is a strip. The title bar and the first line
+   of the page step aside, so the field that is typed in has room to show. */
+@media (pointer: coarse) and (max-height: 240px) {
+  .titlebar,
+  .phone-bar,
+  .page-line {
+    display: none;
+  }
+}
+
+/* A finger is held on a thing with a menu (lib/app.ts: useMenuAt): the phone does not pick a
+   word of it under the menu (1.47; a meeting next to a day did). */
+[data-holding],
+[data-holding] * {
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+/* Two pages of the week on the phone: the days, and the weekly notes. */
+.seg {
+  flex: none;
+  display: flex;
+  gap: 2px;
+  margin: 0 12px 10px;
+  padding: 3px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--panel);
+}
+.seg button {
+  flex: 1;
+  height: 30px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--text-dim);
+  cursor: pointer;
+}
+.seg button.active {
+  background: var(--accent-bg);
+  color: var(--accent-text);
+  font-weight: 600;
+}
+.week-mobile {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+.week-mobile .days {
+  border-top: 1px solid var(--border-2);
+  background: var(--panel);
+}
+.week-mobile .drow:first-child {
+  border-top: 0;
+}
+.week-mobile .notes-pane {
+  flex: 1;
+  min-height: 0;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  border-top: 1px solid var(--border-2);
+}
+.cal-phone {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+.cal-phone-head {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 12px 10px;
+}
+.cal-list {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  border-top: 1px solid var(--border-2);
+  background: var(--panel);
+}
+.cal-day {
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--border-2);
+}
+.cal-day.today {
+  background: var(--g23);
+}
+.cal-day h3 {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin-bottom: 4px;
+  font-size: 13px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+.cal-day.today h3 {
+  color: var(--brand);
+}
+.ev-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 34px;
+  padding: 0 6px;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  text-align: left;
+  cursor: pointer;
+}
+.ev-row:hover {
+  background: var(--g2a);
+}
+.ev-row-time {
+  flex: none;
+  min-width: 58px;
+  color: var(--text-dim);
+  font-variant-numeric: tabular-nums;
+}
+.ev-row-title {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.is-mobile :is(.listv, .setv, .tagsv) {
+  padding: 0 12px 20px;
+}
+.is-mobile .tagsv-head {
+  flex-direction: column;
+}
+.is-mobile .drow {
+  grid-template-columns: 68px minmax(0, 1fr);
+  padding: 8px 6px 8px 12px;
+}
+.is-mobile .icon-btn {
+  width: 36px;
+  height: 36px;
+}
+/* Under a finger: a task is 34 px high (1.48: at the 44 px of 1.47 the room
+   between two tasks was a whole line), and its circle and its handle take a touch as high as the
+   row (the circle itself stays as small as it is). */
+.is-mobile .item {
+  min-height: 34px;
+  padding-top: 6px;
+  padding-bottom: 6px;
+}
+.is-mobile .tick {
+  position: relative;
+}
+.is-mobile .tick::after {
+  content: '';
+  position: absolute;
+  inset: -9px -8px;
+}
+.phone-bar .icon-btn,
+.phone-bar .week-nav .icon-btn {
+  width: 36px;
+  height: 42px;
+}
+.phone-bar .week-nav {
+  gap: 0;
+}
+.is-mobile .add-line {
+  height: 34px;
+  padding-left: 43px;
+}
+.is-mobile .add .tagchip {
+  margin-left: 43px;
+}
+.is-mobile .add .tagchip + .add-line {
+  padding-left: 0;
+}
+.is-mobile .grip {
+  position: relative;
+  width: 16px;
+  height: 22px;
+  margin-right: -6px;
+}
+/* The arrow that folds the sub-tasks: a touch as high as the row. */
+.is-mobile .fold-btn {
+  position: relative;
+}
+.is-mobile .fold-btn::after {
+  content: '';
+  position: absolute;
+  inset: -7px -8px;
+}
+.is-mobile .grip::after {
+  content: '';
+  position: absolute;
+  inset: -6px -4px -6px -10px;
+}
+/* The menu of a task under a finger: taller rows. (It hangs from <body>, outside .is-mobile.) */
+@media (max-width: 760px), (hover: none) {
+  .item-menu button:not(.btn, .wd) {
+    height: 36px;
+  }
+}
+/* No pointer to hover with: the handle of a task always shows. A finger held on a task opens
+   its menu, so it does not select the text or open the menu of the phone. */
+@media (hover: none) {
+  .grip {
+    opacity: 0.55;
+  }
+  .item {
+    -webkit-touch-callout: none;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+  .item .item-edit {
+    -webkit-user-select: text;
+    user-select: text;
+  }
+}
+
+
+/* ------------------------------------------------------------ how you take part in an event
+   (version 1.24, src/plugins/calendar/roles.ts): the colour of the tag, the stronger the more the event needs you.
+   --k is how much of the colour; an event without it keeps the look it had. */
+
+.blk {
+  --k: 20%;
+  background: color-mix(in srgb, var(--c) var(--k), var(--g22));
+}
+.blk:hover {
+  background: color-mix(in srgb, var(--c) calc(var(--k) + 12%), var(--g22));
+}
+.blk.sel {
+  background: color-mix(in srgb, var(--c) calc(var(--k) + 16%), var(--g22));
+}
+.ev-chip {
+  --k: 8%;
+  background: color-mix(in srgb, var(--c) var(--k), var(--panel-2));
+}
+.ev-chip:hover {
+  background: color-mix(in srgb, var(--c) calc(var(--k) + 12%), var(--panel-2));
+}
+:is(.blk, .ev-chip, .ev-row, .ti-row, .ev-title-field)[data-role='host'] {
+  --k: 70%;
+}
+:is(.blk, .ev-chip, .ev-row, .ti-row, .ev-title-field)[data-role='active'] {
+  --k: 42%;
+}
+:is(.blk, .ev-chip, .ev-row, .ti-row, .ev-title-field)[data-role='passive'] {
+  --k: 12%;
+}
+:is(.blk, .ev-chip, .ev-row, .ti-row, .ev-title-field)[data-role='ignore'] {
+  --k: 5%;
+}
+:is(.blk, .ev-chip, .ev-title-field)[data-role='host'] {
+  color: var(--role-text);
+  font-weight: 600;
+}
+:is(.blk, .ev-chip, .ev-title-field)[data-role='active'] {
+  color: var(--role-text);
+}
+:is(.blk, .ev-chip, .ev-title-field)[data-role='ignore'] {
+  color: var(--text-dim);
+  box-shadow: none;
+}
+:is(.blk, .ev-chip):is([data-role='host'], [data-role='active']) .ev-chip-time {
+  color: color-mix(in srgb, var(--role-text) 78%, transparent);
+}
+/* The list of the phone: the mark in the colour, as strong. */
+.ev-row[data-role] {
+  position: relative;
+}
+.ev-row[data-role]::before {
+  left: 0;
+  top: 7px;
+  bottom: 7px;
+  background: color-mix(in srgb, var(--c) calc(var(--k) + 25%), var(--g22));
+}
+.ev-row[data-role='ignore'] .ev-row-title {
+  color: var(--text-dim);
+}
+.role-seg {
+  flex-wrap: wrap;
+}
+
+/* ------------------------------------------------------------ the mark of an event and of a card
+   (since 1.83, in place of a straight stripe at the left edge). A short round bar that floats inside
+   the thing, in the colour of its tag: an event next to a day, in the calendar and in the list
+   of the phone, an all-day bar, the title of the panel, a row of Import from Teams, a card of
+   the weekly notes, a note. Hosting and Active: the bar is in the colour of the text (the fill
+   is the colour). Ignore: three dots (until 1.83 a dashed stripe). A new event or card in the
+   colour of a tag gets this bar, not a border at its left. */
+:is(.blk, .ev-chip, .ti-row, .ev-title-wrap, .wn-card, .note)::before,
+.ev-row[data-role]::before {
+  content: '';
+  position: absolute;
+  width: 3px;
+  border-radius: 2px;
+  pointer-events: none;
+}
+:is(.blk, .ev-chip)::before {
+  left: 5px;
+  top: 5px;
+  bottom: 5px;
+  background: var(--c);
+}
+.ti-row::before {
+  left: 5px;
+}
+.note::before {
+  left: 7px;
+  top: 12px;
+  bottom: 12px;
+  background: color-mix(in srgb, var(--c) 70%, var(--panel));
+}
+.blk::before {
+  left: 4px;
+  top: 4px;
+  bottom: 4px;
+}
+.blk.tiny::before {
+  top: 3px;
+  bottom: 3px;
+}
+:is(.blk, .ev-chip, .ti-row, .ev-title-wrap):is([data-role='host'], [data-role='active'])::before {
+  background: color-mix(in srgb, var(--role-text) 78%, var(--c, var(--g70)));
+}
+:is(.blk, .ev-chip, .ti-row, .ev-title-wrap, .ev-row)[data-role='ignore']::before {
+  border-radius: 1.5px;
+  background: repeating-linear-gradient(to bottom, var(--c, var(--g70)) 0 3px, transparent 3px 6px);
+  opacity: 0.85;
+}
+
+/* ------------------------------------------------------------ all-day events: bars over their days */
+
+.grid-all-row {
+  grid-column: 2 / -1;
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  row-gap: 3px;
+  min-height: 0;
+  padding: 4px 0;
+  border-left: 0;
+}
+/* The lines between the days, under the bars. */
+.grid-all-cell {
+  margin: -4px 0;
+  border-left: 1px solid var(--border-2);
+  pointer-events: none;
+}
+/* As Teams draws them: a slim bar with its mark at its start, the title in the middle. */
+.blk.all {
+  position: relative;
+  height: 22px;
+  width: auto;
+  margin: 0 3px;
+  padding: 0 20px 0 12px;
+  border-radius: 10px;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  font-size: 11.5px;
+  white-space: nowrap;
+}
+.blk.all .blk-title {
+  display: block;
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ------------------------------------------------------------ import from Teams (TeamsDialog.tsx) */
+
+.ti-drop {
+  min-height: 140px;
+  padding: 20px;
+  flex-direction: column;
+  gap: 10px;
+  text-align: center;
+  line-height: 1.5;
+}
+.ti-wait {
+  display: flex;
+  justify-content: center;
+  padding: 36px 0;
+}
+.ti-bar {
+  position: relative;
+  flex: none;
+  width: min(320px, 70%);
+  height: 4px;
+  border-radius: 2px;
+  background: var(--g2e);
+  overflow: hidden;
+}
+.ti-bar i {
+  position: absolute;
+  inset: 0 auto 0 0;
+  border-radius: 2px;
+  background: var(--ok);
+  overflow: hidden;
+  transition: width 0.35s linear;
+}
+.ti-bar i::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.55), transparent);
+  translate: -100% 0;
+  animation: ti-shine 1.4s ease-in-out infinite;
+}
+@keyframes ti-shine {
+  to {
+    translate: 100% 0;
+  }
+}
+:root[data-calm] .ti-bar i::after {
+  animation: none;
+}
+.ti-week {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin-top: -6px;
+}
+.ti-week b {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.ti-week .ti-unsure {
+  color: var(--saving);
+}
+.ti-list {
+  gap: 14px;
+  min-height: 80px;
+}
+.ti-day {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+/* (Its letters: the small headings in capitals, by .pg-h.) */
+.ti-day h4 {
+  margin: 0 0 3px;
+}
+.ti-row {
+  --k: 20%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  position: relative;
+  min-height: 32px;
+  padding: 3px 8px 3px 16px;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--c, var(--g70)) var(--k), var(--g22));
+  cursor: text;
+}
+.ti-row::before {
+  top: 6px;
+  bottom: 6px;
+  background: var(--c, var(--g70));
+}
+.ti-row:hover {
+  background: color-mix(in srgb, var(--c, var(--g70)) calc(var(--k) + 10%), var(--g22));
+}
+.ti-row[data-role='host'],
+.ti-row[data-role='active'] {
+  color: var(--role-text);
+}
+.ti-row.off {
+  opacity: 0.42;
+}
+/* (Struck only what is removed: an event of Teams not in the screenshot any more, below.) */
+/* The same week pasted again (1.33): an event of Teams that is not in it any more is removed
+   (struck, a minus at the right), unless kept by its menu; a meeting that moved shows its old
+   start struck before the new time. */
+.ti-row.gone {
+  cursor: default;
+  opacity: 0.62;
+}
+.ti-row.gone:not(.kept) .ti-title {
+  text-decoration: line-through;
+}
+.ti-row.gone.kept {
+  opacity: 0.42;
+}
+/* At the right end: a tick (in the calendar, or kept), a bin (deleted before), a red minus (removed). */
+.ti-state {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 14px;
+  margin-left: -4px;
+  color: var(--text-dim);
+}
+.ti-row.gone:not(.kept) .ti-state {
+  color: var(--danger);
+}
+.ti-was {
+  margin-right: 6px;
+  opacity: 0.6;
+}
+.ti-revive.on {
+  border-color: var(--accent-border);
+  background: var(--accent-bg);
+  color: var(--accent-text);
+}
+.ti-time {
+  flex: none;
+  min-width: 92px;
+  font-variant-numeric: tabular-nums;
+  opacity: 0.8;
+}
+.ti-title {
+  flex: 1 0 7em;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.ti-title-field {
+  flex: 1;
+  min-width: 0;
+  height: 26px;
+}
+/* The whole tag, at the right of a meeting: "Work › Project Alpha". */
+.ti-path {
+  /* It gives way before the title does (a phone: "B u g" one letter a line until 1.33). */
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: 45%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 12px;
+  opacity: 0.85;
+}
+.ti-path .tagchip-up {
+  opacity: 0.7;
+}
+/* Participation, between the path and the mark of the tag: a box as large as the mark's. */
+.ti-role {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 16px;
+  height: 16px;
+  margin-right: -6px;
+}
+.ti-role g {
+  /* (9 px wide: the line of the menus would be too thin to see.) */
+  stroke-width: 2.8;
+}
+/* Meetings picked together (a frame, or Ctrl+click): what the menu does is for all of them. */
+.ti-row.picked,
+.ti-row.picked:hover {
+  background: color-mix(in srgb, var(--accent) 24%, color-mix(in srgb, var(--c, var(--g70)) var(--k), var(--g22)));
+  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--accent) 70%, transparent);
+}
+.role-btn {
+  height: 28px;
+  gap: 6px;
+  padding: 0 8px 0 10px;
+}
+.ti-foot {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.ti-rest {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--text-dim);
+}
+
+/* ------------------------------------------------------------ more contrast
+   Settings, Accessibility (lib/look.ts sets data-contrast on <html>, also for the same setting
+   of the system): text and lines stand out more. The greys of the panels stay; what was a dim
+   grey on them is a light one, and a line can be told from its ground. */
+
+:root[data-contrast='more'] {
+  --border: #7c7c7c;
+  --border-2: #606060;
+  --text: #ffffff;
+  --text-dim: #cdcdcd;
+  --accent: #8fbcff;
+  --accent-bg: #1e3d6c;
+  --accent-border: #8fbcff;
+  --accent-text: #ffffff;
+  --danger: #ff8f85;
+  --ok: #6fe0a8;
+  --saving: #ffcf6b;
+}
+:root[data-contrast='more'] a {
+  color: var(--link-strong);
+}
+:root[data-contrast='more'] * {
+  scrollbar-color: var(--g8c) transparent;
+}
+:root[data-contrast='more'] :focus-visible {
+  outline: 2px solid var(--gff);
+  outline-offset: 1px;
+}
+/* The dim greys that are written out: the hours, the handle, a day of another month, a hint. */
+:root[data-contrast='more'] :is(.grip, .tag-row:hover .grip, .grid-all-label, .grid-hours span, .menu .dp .dp-day.out) {
+  color: var(--gbc);
+}
+:root[data-contrast='more'] :is(.add-line, .note-body, .note-title, .wn-title)::placeholder,
+:root[data-contrast='more'] .wn-text.empty[data-ph]::before,
+:root[data-contrast='more'] .note-points.empty li:only-child::after {
+  color: var(--gb4);
+}
+:root[data-contrast='more'] :is(.pg-h .month, .page-line .month, .week-no, .ti-day h4, .jr-day:not(.today), .pl-sec h4, .dnum, .month-h, .note-when, .mn-dnum, .ft-cap, .cs-run-h) {
+  color: var(--gf2);
+}
+:root[data-contrast='more'] :is(.note-points li::before, .wn-text li::before) {
+  background: var(--gbc);
+}
+:root[data-contrast='more'] :is(.field) {
+  border-color: var(--g8c);
+}
+:root[data-contrast='more'] :is(.new-card) {
+  border-color: var(--g8c);
+  color: var(--ge4);
+}
+:root[data-contrast='more'] .cs-ring .off {
+  stroke: var(--g6a);
+}
+:root[data-contrast='more'] .cs-card:not(.done) .on {
+  stroke: var(--ge4);
+}
+:root[data-contrast='more'] .slider {
+  --slide-off: var(--g8a);
+}
+:root[data-contrast='more'] .cs-chain .l-none {
+  background: var(--g6a);
+}
+:root[data-contrast='more'] .switch::before {
+  box-shadow: inset 0 0 0 1px var(--ga0);
+}
+:root[data-contrast='more'] .switch:checked::before {
+  box-shadow: inset 0 0 0 1px var(--accent-border);
+}
+/* A tag keeps its colour; its name is nearer to white, and the circle of a task is a clear line. */
+:root[data-contrast='more'] :is(.tagchip, .item-menu .tag-key) {
+  color: color-mix(in srgb, var(--c, var(--g8a)) 30%, var(--gff));
+}
+:root[data-contrast='more'] .tick {
+  border-color: color-mix(in srgb, var(--c, var(--g9a)) 55%, var(--gff));
+}
+
+/* More contrast on the light look: darker text and lines, a stronger accent. */
+:root[data-theme='light'][data-contrast='more'] {
+  --border: #8a8984;
+  --border-2: #b0aea6;
+  --text: #000000;
+  --text-dim: #3d3d3a;
+  --accent: #a84a28;
+  --accent-bg: #f2d5c7;
+  --accent-border: #a84a28;
+  --accent-text: #6e2c12;
+  --danger: #8f1f1f;
+  --ok: #1e6b45;
+  --saving: #8a5d00;
+}
+
+/* Text size (Settings, Appearance; 1.115): four letters that
+   grow, and the keys after the text on the PC. */
+.seg .aa {
+  font-weight: 600;
+  line-height: 1;
+}
+/* On a touch device each letter stands over its word, so the four fit a phone also at Larger. */
+.seg.words.sizes button {
+  flex-direction: column;
+  justify-content: flex-end;
+  min-width: 0;
+  height: auto;
+  padding: 5px 2px 4px;
+  gap: 3px;
+  font-size: 11px;
+}
+.seg.words.sizes .aa {
+  height: 18px;
+  display: flex;
+  align-items: flex-end;
+}
+.set-text .keys {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  margin-left: 4px;
+  white-space: nowrap;
+}
+.set-text .keys kbd {
+  min-width: 0;
+  padding: 2px 5px;
+  font-size: 10.5px;
+}
+.set-text .keys kbd + kbd:nth-child(3) {
+  margin-left: 6px;
+}

@@ -1,0 +1,2 @@
+<?xml version="1.0" encoding="utf-8"?>
+<appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android" android:initialLayout="@layout/widget_note_bar" android:previewLayout="@layout/widget_note_bar" android:description="@string/w_note_bar_about" android:minWidth="320dp" android:minHeight="60dp" android:targetCellWidth="5" android:targetCellHeight="1" android:updatePeriodMillis="0" android:widgetCategory="home_screen" android:resizeMode="horizontal" android:minResizeWidth="250dp"/>

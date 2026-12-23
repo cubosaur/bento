@@ -1,0 +1,2 @@
+<?xml version="1.0" encoding="utf-8"?>
+<appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android" android:initialLayout="@layout/widget_one" android:previewLayout="@layout/widget_tasks_preview" android:description="@string/w_tasks_about" android:minWidth="320dp" android:minHeight="180dp" android:targetCellWidth="5" android:targetCellHeight="2" android:updatePeriodMillis="1800000" android:widgetCategory="home_screen" android:resizeMode="horizontal|vertical" android:minResizeWidth="110dp" android:minResizeHeight="40dp"/>

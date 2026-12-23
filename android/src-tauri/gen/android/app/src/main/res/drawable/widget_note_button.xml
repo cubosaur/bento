@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The small note widget (1.84): a dark circle as large as
+     an app icon, the Notes icon of Bento (Icon.tsx: notes) and a small green + at its corner. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="52dp" android:height="52dp" android:viewportWidth="52" android:viewportHeight="52">
+    <path android:pathData="M26,0a26,26 0,1 1,0 52a26,26 0,1 1,0 -52z" android:fillColor="#FF1C1C1C"/>
+    <group android:translateX="12" android:translateY="12" android:scaleX="1.0417" android:scaleY="1.0417">
+        <path android:pathData="M4.5,4.5h15v9.5L14,19.5H4.5zM14,19.5V14h5.5M8,9h8M8,12.5h3.5" android:strokeColor="#FFDEDEDE" android:strokeWidth="1.8" android:strokeLineCap="round" android:strokeLineJoin="round"/>
+    </group>
+    <path android:pathData="M37,26.5a10.5,10.5 0,1 1,0 21a10.5,10.5 0,1 1,0 -21z" android:fillColor="#FF1C1C1C"/>
+    <path android:pathData="M37,28a9,9 0,1 1,0 18a9,9 0,1 1,0 -18z" android:fillColor="#FF4CC38A"/>
+    <path android:pathData="M37,33.5V40.5M33.5,37H40.5" android:strokeColor="#FF10261C" android:strokeWidth="1.6" android:strokeLineCap="round"/>
+</vector>

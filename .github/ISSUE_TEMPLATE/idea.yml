@@ -1,0 +1,14 @@
+name: An idea
+description: Something Bento could do, or do better
+labels: [idea]
+body:
+  - type: textarea
+    id: need
+    attributes:
+      label: What do you want to do?
+      description: What you need it for says more than how it could look.
+    validations: { required: true }
+  - type: textarea
+    id: now
+    attributes:
+      label: How do you do it now?
