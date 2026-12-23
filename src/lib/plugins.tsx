@@ -65,6 +65,9 @@ export interface Plugin {
   /** Who made it. */
   author: string;
   page: ComponentType<PageProps>;
+  /** A small drawing of its page, without any data: what a new tab shows with "Pages" (the inside of
+   *  an svg of 160 x 100, made of the parts of components/PagePicture.tsx). None: its icon. */
+  picture?: ComponentType;
   /** Its page is the page of a week: the title says which, and the head has the arrows. A
    *  signal: only while it is true (the meeting notes, while they are grouped by week). */
   byWeek?: boolean | Signal<boolean>;

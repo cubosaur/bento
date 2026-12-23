@@ -3,6 +3,7 @@ import type { Plugin } from '../../lib/plugins';
 import { addTaskOn, freshWeek, itemsOn, primeWeek, setItemState, weekChanged } from './useWeek';
 import { askNewNote } from './weekNotes';
 import { WeekView } from './WeekView';
+import { Picture } from './picture';
 
 /* Notes: the page of the week, its days with their tasks, and the weekly notes. */
 
@@ -20,6 +21,7 @@ const notes: Plugin = {
   text: 'Your week: the tasks of each day, and the weekly notes.',
   author: 'Angelo Tsiflas',
   page: WeekView,
+  picture: Picture,
   byWeek: true,
   // The arrows stand in the line of the heading of the weekly notes.
   ownLine: true,

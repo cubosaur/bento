@@ -19,17 +19,23 @@ import { setZoom } from './zoom';
  * Large, Larger (90, 100, 115, 130%), and Ctrl + , Ctrl − and Ctrl 0 anywhere. Everything grows
  * together, as with the zoom of a browser: CSS zoom on <html> (lib/zoom.ts says what that means
  * for the code that measures). One for all devices too, and kept on the device under
- * `bento.size`, which index.html reads before the first paint. */
+ * `bento.size`, which index.html reads before the first paint.
+ *
+ * A new tab (Settings, Appearance, 2.4; the Windows app): how the pages to pick from show in it
+ * (views/NewTab.tsx). One for all devices too. */
 
 export type MotionPref = 'system' | 'reduce' | 'full';
 export type ContrastPref = 'system' | 'more' | 'standard';
 export type ThemePref = 'system' | 'light' | 'dark';
+export type NewTabLook = 'icons' | 'cards' | 'pages';
 
 /** index.html reads this key too. */
 const MOTION_KEY = 'bento.motion';
 const CONTRAST_KEY = 'bento.contrast';
 /** index.html reads this key too. */
 const THEME_KEY = 'bento.theme';
+const NEW_TAB_KEY = 'bento.newtab';
+const NEW_TAB_LOOKS: NewTabLook[] = ['icons', 'cards', 'pages'];
 
 function kept<T extends string>(key: string, allowed: readonly T[]): T {
   try {
@@ -52,6 +58,7 @@ function keep(key: string, value: string): void {
 export const motionPref = new Signal<MotionPref>(kept(MOTION_KEY, ['system', 'reduce', 'full']));
 export const contrastPref = new Signal<ContrastPref>(kept(CONTRAST_KEY, ['system', 'more', 'standard']));
 export const themePref = new Signal<ThemePref>(kept(THEME_KEY, ['system', 'light', 'dark']));
+export const newTabLook = new Signal<NewTabLook>(kept(NEW_TAB_KEY, NEW_TAB_LOOKS));
 /** The look that shows now (the dots of the canvas follow it). */
 export const TEXT_SIZES = [90, 100, 115, 130] as const;
 export type TextSize = (typeof TEXT_SIZES)[number];
@@ -128,6 +135,7 @@ function look<T extends string>(name: string, key: string, pref: Signal<T>, allo
 export const setMotion = look<MotionPref>('look.motion', MOTION_KEY, motionPref, ['system', 'reduce', 'full']);
 export const setContrast = look<ContrastPref>('look.contrast', CONTRAST_KEY, contrastPref, ['system', 'more', 'standard']);
 export const setTheme = look<ThemePref>('look.theme', THEME_KEY, themePref, ['system', 'light', 'dark']);
+export const setNewTabLook = look<NewTabLook>('look.newTab', NEW_TAB_KEY, newTabLook, NEW_TAB_LOOKS);
 
 function keepSize(value: TextSize): void {
   try {

@@ -1,7 +1,10 @@
 import { inPage, zoom } from './zoom';
 /** The tips of Bento: the text of a `title` shows in a small panel in the look of the menus, not
  *  in the tip of the browser or of Windows. Everywhere: a `title` that gets on the page is moved
- *  to `data-tip` at once, so the tip of the system has nothing to show. Write `title` as always. */
+ *  to `data-tip` at once, so the tip of the system has nothing to show. Write `title` as always.
+ *
+ *  A tip can be a picture: an element with a `title` that has a hidden `.tip-art` in it shows what
+ *  is in that one, and its `title` is the name of the picture (components/SettingsKit.tsx: Choice). */
 
 const DELAY_MS = 420;
 /** After a tip showed, the next one comes at once for this long (moving along a tool bar). */
@@ -58,7 +61,15 @@ export function initTips(): void {
   const show = () => {
     const text = target?.isConnected ? target.getAttribute('data-tip') : null;
     if (!text) return hide();
-    tip.textContent = text;
+    const art = target?.querySelector(':scope > .tip-art');
+    tip.classList.toggle('art', !!art);
+    if (art) {
+      tip.replaceChildren(...[...art.childNodes].map((n) => n.cloneNode(true)));
+      tip.setAttribute('aria-label', text);
+    } else {
+      tip.textContent = text;
+      tip.removeAttribute('aria-label');
+    }
     tip.hidden = false;
     place();
   };

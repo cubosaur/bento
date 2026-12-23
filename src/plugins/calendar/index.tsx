@@ -8,6 +8,7 @@ import { eventsOn, onOwnEvents, ownEventsOn, refreshEvents } from './events';
 import { calendars, calendarsLive, eventRoles, eventTags, feedState, feedVersion, googleEvents, readCalendars } from './gcal';
 import { remindersLive } from './reminders';
 import { RepeatDialog } from './RepeatDialog';
+import { Picture } from './picture';
 import { GoogleCalendarCard, RemindersCard } from './settings';
 import { teamsAsk } from './teamsImport';
 
@@ -57,6 +58,7 @@ const calendar: Plugin = {
   text: 'Your events, your Google calendars and Import from Teams.',
   author: 'Angelo Tsiflas',
   page: Page,
+  picture: Picture,
   byWeek: true,
   head: Head,
   settings: [GoogleCalendarCard],

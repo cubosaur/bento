@@ -2,9 +2,11 @@
 
 One section for each day, newest first. Each change shows the version it came with (for example `2.0`), the newest version first. Labels: `NEW` a new feature, `IMPROVED` a feature that works better, `FIXED` a problem that is gone. Each line is short: what changed, in a few plain words. A change only for the desktop or only for Android says so after its version (`Desktop`, `Android`).
 
-## 23 December 2026 - Version 2.3
+## 23 December 2026 - Version 2.4
 
 `NEW`
+- `2.4` `Desktop` **A new tab shows all your pages.** The +, Ctrl+T, or a middle click on the free part of the title bar.
+- `2.4` `Desktop` **Icons, cards or small pages in a new tab.** Settings, Appearance shows a picture of each.
 - `2.1` `Desktop` **Add Bento to the taskbar from the installer.** Windows asks once Bento is open. Needs Windows 11 24H2 or later.
 - `2.0` `Desktop` **Bento runs on your PC alone.** No account and no internet needed. Settings, Hosting says where your data is.
 - `2.0` **Your PC can be the server for your other devices.** With Tailscale, in Settings, Hosting.

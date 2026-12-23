@@ -1220,7 +1220,7 @@ kbd {
   height: 28px;
   color: var(--text-dim);
 }
-.icon-btn.quiet.tab-plus:is(:hover, .active) {
+.icon-btn.quiet.tab-plus:hover {
   color: var(--text);
 }
 /* The card that follows the pointer (lib/tabMove.ts; outside of the window: desktop/offline/ghost.html). */
@@ -1394,6 +1394,307 @@ kbd {
 }
 .tip[data-side='above'] {
   transform-origin: bottom center;
+}
+/* A tip that is a picture (.tip-art). */
+.tip.art {
+  max-width: none;
+  padding: 7px;
+  border-radius: 13px;
+}
+
+/* ------------------------------------------------------------ a new tab
+   The pages to pick from (views/NewTab.tsx), in the middle of the window, in one of three looks
+   (Settings, Appearance: New tab). How many stand next to each other goes by the room there is. */
+.newtab {
+  flex: 1;
+  min-height: 0;
+  margin-top: -12px;
+  padding: 24px;
+  display: flex;
+  overflow-y: auto;
+  container-type: inline-size;
+}
+.newtab-in {
+  margin: auto;
+  display: grid;
+}
+.newtab-tile {
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--gc4);
+  cursor: pointer;
+}
+.newtab-tile svg[data-icon] {
+  flex: none;
+}
+.newtab-tile:is(:hover, :focus-visible) {
+  color: var(--text);
+}
+/* Icons: an icon and a name. A last row that is not full stands in the middle too. */
+.newtab.icons .newtab-in {
+  max-width: 660px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 26px 14px;
+}
+.newtab.icons .newtab-tile {
+  width: 120px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 9px;
+}
+.newtab-box {
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--border-2);
+  background: var(--g27);
+  color: var(--gd6);
+}
+.newtab-tile .newtab-box {
+  width: 72px;
+  height: 72px;
+  border-radius: 18px;
+  transition:
+    background 0.15s ease,
+    border-color 0.15s ease;
+}
+.newtab-tile:is(:hover, :focus-visible) .newtab-box {
+  background: var(--g33);
+  border-color: var(--g44);
+}
+/* (The line of the keys goes around the box or the picture, not around the name too.) */
+.newtab-tile:focus-visible {
+  outline: none;
+}
+.newtab-tile:focus-visible .newtab-box,
+.newtab.cards .newtab-tile:focus-visible,
+.newtab-tile:focus-visible .page-pic {
+  box-shadow: 0 0 0 2px var(--accent);
+}
+/* Cards: with the text of the plugin. */
+.newtab.cards .newtab-in {
+  width: min(100%, 780px);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.newtab.cards .newtab-tile {
+  min-height: 62px;
+  padding: 13px 14px;
+  display: flex;
+  align-items: flex-start;
+  gap: 13px;
+  border: 1px solid var(--border-2);
+  border-radius: 14px;
+  background: var(--panel);
+  text-align: left;
+  transition:
+    background 0.15s ease,
+    border-color 0.15s ease;
+}
+.newtab.cards .newtab-tile:is(:hover, :focus-visible) {
+  background: var(--g27);
+  border-color: var(--g44);
+}
+.newtab-tile b {
+  display: block;
+  color: var(--text);
+  font-size: 13.5px;
+  font-weight: 600;
+}
+.newtab-tile small {
+  display: block;
+  margin-top: 1px;
+  color: var(--text-dim);
+  font-size: 12px;
+  line-height: 1.4;
+}
+/* Pages: a small drawing of each (components/PagePicture.tsx). */
+.newtab.pages .newtab-in {
+  width: min(100%, 1040px);
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 20px 14px;
+}
+.newtab.pages .newtab-tile {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  text-align: left;
+}
+.page-pic {
+  aspect-ratio: 160 / 100;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  border: 1px solid var(--border-2);
+  border-radius: 12px;
+  background: var(--panel);
+  color: var(--text-dim);
+}
+.page-pic > svg:not([data-icon]) {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.newtab-tile .page-pic {
+  transition:
+    border-color 0.15s ease,
+    box-shadow 0.2s ease;
+}
+.newtab-tile:is(:hover, :focus-visible) .page-pic {
+  border-color: var(--g55);
+}
+.newtab-tile:hover .page-pic {
+  box-shadow: 0 8px 20px rgb(0 0 0 / calc(0.4 * var(--sk)));
+}
+.newtab-name {
+  padding: 0 3px;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+@container (max-width: 820px) {
+  .newtab.pages .newtab-in {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+@container (max-width: 640px) {
+  .newtab.icons .newtab-in {
+    max-width: 340px;
+    gap: 18px 6px;
+  }
+  .newtab.icons .newtab-tile {
+    width: 108px;
+  }
+  .newtab.pages .newtab-in {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@container (max-width: 480px) {
+  .newtab.cards .newtab-in {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .newtab.pages .newtab-in {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+/* The same as a picture, for the tip of a choice (NewTabPreview): a window with a tab in it, and
+   few things that are large enough to be read. */
+.newtab-pre {
+  display: block;
+  width: 336px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--panel-2);
+  color: var(--gd6);
+}
+.newtab-pre-bar {
+  height: 17px;
+  padding-left: 9px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  border-bottom: 1px solid var(--border-2);
+  background: var(--bar);
+  color: var(--text-dim);
+}
+.newtab-pre-bar > i {
+  align-self: flex-end;
+  width: 58px;
+  height: 13px;
+  margin-bottom: -1px;
+  border: 1px solid var(--border-2);
+  border-bottom: 0;
+  border-radius: 4px 4px 0 0;
+  background: var(--panel-2);
+}
+.newtab-pre-in {
+  height: 178px;
+  padding: 10px 12px;
+  display: grid;
+  align-content: center;
+}
+.newtab-pre em {
+  font-size: 9.5px;
+  font-style: normal;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+.newtab-pre-in.icons {
+  padding: 10px 6px;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 13px 0;
+}
+.newtab-pre-in.icons em {
+  font-size: 9px;
+}
+.newtab-pre-in.icons > span {
+  min-width: 0;
+  display: grid;
+  justify-items: center;
+  gap: 5px;
+}
+.newtab-pre-in .newtab-box {
+  width: 42px;
+  height: 42px;
+  border-radius: 11px;
+  border-color: var(--g3a);
+  background: var(--g2e);
+}
+.newtab-pre-in.cards {
+  grid-template-columns: repeat(2, 1fr);
+  gap: 7px;
+}
+.newtab-pre-in.cards > span {
+  height: 47px;
+  padding: 7px 9px;
+  display: flex;
+  gap: 9px;
+  border: 1px solid var(--g3a);
+  border-radius: 9px;
+  background: var(--panel);
+}
+.newtab-pre-in.cards svg {
+  flex: none;
+}
+.newtab-pre-in.cards span > span {
+  flex: 1;
+}
+.newtab-pre-in.cards b {
+  display: block;
+  margin-bottom: 4px;
+  color: var(--text);
+  font-size: 10.5px;
+  font-weight: 600;
+  line-height: 1.2;
+}
+.newtab-pre-in.cards i {
+  display: block;
+  width: 94%;
+  height: 3px;
+  margin-top: 3px;
+  border-radius: 2px;
+  background: var(--g55);
+}
+.newtab-pre-in.cards i + i {
+  width: 58%;
+}
+.newtab-pre-in.pages {
+  grid-template-columns: repeat(3, 1fr);
+  gap: 9px;
+}
+.newtab-pre-in.pages > span {
+  min-width: 0;
+  display: grid;
+  gap: 4px;
+}
+.newtab-pre-in .page-pic {
+  border-color: var(--g3a);
+  border-radius: 7px;
 }
 
 /* The update pop-up: bottom centre, above everything, in the look of the other panels. */

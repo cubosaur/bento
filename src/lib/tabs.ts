@@ -16,9 +16,12 @@ import { Signal, toast } from './signal';
  * A browser and the phone have one tab that is not drawn: everything that asks for "the tab" works
  * there too. */
 
+/** The view of an empty tab: it shows the pages to pick from (views/NewTab.tsx). */
+export const EMPTY = 'new';
+
 export interface Tab {
   id: string;
-  /** The plugin whose page shows ('': the first one), or "settings". */
+  /** The plugin whose page shows ('': the first one), "settings", or EMPTY. */
   view: string;
   /** The Monday of its week. Null: the week of today, also when that is another one by then. */
   start: string | null;
@@ -106,6 +109,7 @@ function open(tabs: Tab[], id: string): void {
 
 /** The words of a tab that does not show. */
 export function titleOf(t: Tab): string {
+  if (t.view === EMPTY) return 'New tab';
   const p = pluginOf(t.view);
   if (p?.byWeek === true) return `${p.name} · Week ${weekNumber(t.start ?? mondayOf(todayIso()))}`;
   return t.title || p?.name || 'Settings';
@@ -113,6 +117,8 @@ export function titleOf(t: Tab): string {
 
 export const patchTab = (change: Partial<Pick<Tab, 'view' | 'start'>>): void => {
   const now = activeTab();
+  // (Picked in an empty tab, a page starts as in a new one: not on the canvas another tab has open.)
+  if (now.view === EMPTY && change.view !== undefined) pluginOf(change.view)?.place?.set(undefined);
   set({ ...strip.value, tabs: strip.value.tabs.map((t) => (t === now ? { ...t, ...change } : t)) });
   if (change.view !== undefined) localStorage.setItem(VIEW_KEY, change.view);
 };
@@ -136,6 +142,11 @@ export function addTabs(more: Tab[], at?: number, show = more[0]?.id): void {
   tabs.splice(at ?? tabs.length, 0, ...fresh);
   open(tabs, fresh[Math.max(0, more.findIndex((t) => t.id === show))].id);
 }
+
+/** The +, Ctrl+T and a middle click on the free part of the title bar. */
+export const addEmpty = (): void => addTabs([newTab(EMPTY)]);
+/** A page in a tab at the end, behind the one that shows. */
+export const addBehind = (view: string): void => set({ ...strip.value, tabs: [...strip.value.tabs, newTab(view)] });
 
 export function duplicateTab(id: string): void {
   const tabs = noted();
@@ -180,6 +191,7 @@ const keepClosed = (c: Closed): void => localStorage.setItem(CLOSED_KEY, JSON.st
 export function closeTab(id: string): void {
   if (strip.value.tabs.length < 2) return leave?.();
   const { tab, at } = take(id);
+  if (tab.view === EMPTY) return;
   keepClosed({ window: WINDOW, whole: false, strip: { tabs: [tab], active: tab.id }, at, place: null });
 }
 

@@ -3,6 +3,7 @@ import { later } from '../../lib/later';
 import type { Plugin } from '../../lib/plugins';
 import { useSignal } from '../../lib/signal';
 import { PinFlow, pinFlow } from './Pin';
+import { Picture } from './picture';
 import { watchReminder } from './reminder';
 import { DataCard, LockCard, ReminderCard, WritingCard } from './settings';
 import { lock, lockNow, readLock, resetAsked, watchLock } from './store';
@@ -47,6 +48,7 @@ const journal: Plugin = {
   text: 'A free text for each day, behind a PIN if you like.',
   author: 'Angelo Tsiflas',
   page: JournalView,
+  picture: Picture,
   byWeek: true,
   // The lock in the head of the page, and at the end of the tab (closed, or open: a click locks).
   head: JournalHead,

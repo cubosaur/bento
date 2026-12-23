@@ -287,8 +287,22 @@
     rotate 0.5s var(--m-spring),
     scale 0.5s var(--m-spring);
 }
-:root[data-motion] :is(.icon-btn, .btn, .menu button, .nav-item, .update-pop, .tag-chip.chip-add, .new-card):hover:not(:disabled) {
+:root[data-motion] :is(.icon-btn, .btn, .menu button, .nav-item, .update-pop, .tag-chip.chip-add, .new-card, .newtab-tile):hover:not(:disabled) {
   --ion: 1;
+}
+/* A new tab: its pages come in one after the other, and a drawing of one lifts. */
+:root[data-motion] .newtab-tile {
+  animation: m-item 0.5s var(--m-spring) backwards;
+  animation-delay: calc(var(--i, 0) * 22ms);
+}
+:root[data-motion] .newtab-tile .page-pic {
+  transition:
+    border-color 0.15s ease,
+    box-shadow 0.2s ease,
+    translate 0.45s var(--m-spring);
+}
+:root[data-motion] .newtab-tile:hover .page-pic {
+  translate: 0 -3px;
 }
 /* The arrow that minimizes a meeting card stays where it is under the pointer; it turns when
    the card opens or closes (up while open, down when minimized). */

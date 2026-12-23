@@ -9,12 +9,14 @@ import { hosting, isOnPc } from '../lib/hosting';
 import { GITHUB, LICENCE, REPORT, WINDOWS_APP } from '../lib/links';
 import { HostingSettings } from './HostingSettings';
 import { desktop, desktopPrefs, dismissDesktopPrompt, onWindows, setDesktopPref, type DesktopPrefs } from '../lib/desktop';
-import { contrastPref, motionPref, setContrast, setMotion, setTextSize, setTheme, textSize, themePref, type ContrastPref, type MotionPref, type TextSize, type ThemePref } from '../lib/look';
+import { contrastPref, motionPref, newTabLook, setContrast, setMotion, setNewTabLook, setTextSize, setTheme, textSize, themePref, type ContrastPref, type MotionPref, type NewTabLook, type TextSize, type ThemePref } from '../lib/look';
 import { canNotify } from '../lib/notify';
 import { toast, useSignal } from '../lib/signal';
 import { clearKept } from '../lib/kept';
 import { setUpdatePrefs, updatePrefs } from '../lib/updates';
 import { usePlugins } from '../lib/plugins';
+import { hasTabs } from '../lib/tabs';
+import { NewTabPreview } from './NewTab';
 import { NotificationsSettings } from './NotificationsSettings';
 import { PluginsSettings } from './PluginsSettings';
 
@@ -31,9 +33,17 @@ const SIZES: { id: TextSize; label: string; px: number }[] = [
   { id: 130, label: 'Larger', px: 18 },
 ];
 
+/** How the pages show in a new tab: words, each with a picture of it as its tip. */
+const NEW_TABS: { id: NewTabLook; label: string }[] = [
+  { id: 'icons', label: 'Icons' },
+  { id: 'cards', label: 'Cards' },
+  { id: 'pages', label: 'Pages' },
+];
+
 function LookCard() {
   const pref = useSignal(themePref);
   const size = useSignal(textSize);
+  const newTab = useSignal(newTabLook);
   return (
     <section className="set-card panel">
       <h3>Appearance</h3>
@@ -67,6 +77,12 @@ function LookCard() {
         >
           <Choice<TextSize> label="Text size" className="sizes" value={size} onChange={setTextSize} options={SIZES.map((s) => ({ id: s.id, label: s.label, glyph: <span className="aa" style={{ fontSize: s.px }}>A</span> }))} />
         </OptionRow>
+        {/* (Only the Windows app has tabs.) */}
+        {hasTabs && (
+          <OptionRow title="New tab" text="How your pages show in it.">
+            <Choice<NewTabLook> label="New tab" value={newTab} onChange={setNewTabLook} options={NEW_TABS.map((o) => ({ ...o, preview: <NewTabPreview look={o.id} /> }))} />
+          </OptionRow>
+        )}
       </div>
     </section>
   );

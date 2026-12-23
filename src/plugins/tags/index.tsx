@@ -1,5 +1,6 @@
 import { later } from '../../lib/later';
 import type { Plugin } from '../../lib/plugins';
+import { Picture } from './picture';
 import { SubTagsCard } from './settings';
 
 const TagsView = later(() => import('./TagsView').then((m) => m.TagsView));
@@ -16,6 +17,7 @@ const tags: Plugin = {
   text: 'Categories and colours for tasks, events and notes.',
   author: 'Angelo Tsiflas',
   page: TagsView,
+  picture: Picture,
   // The switch that hides the sub-tags.
   settings: [SubTagsCard],
   offers: { tags: true },

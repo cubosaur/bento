@@ -4,6 +4,7 @@ import { fromIso, monthName, monthYear, todayIso } from '../../lib/dates';
 import { later } from '../../lib/later';
 import type { PageProps, Plugin } from '../../lib/plugins';
 import { useSignal } from '../../lib/signal';
+import { Picture } from './picture';
 import { watchReminder } from './reminder';
 import { DataCard, LockCard, NearCard, TrackCard } from './settings';
 import { addMonths, lock, month, monthOf, NAME, readState } from './store';
@@ -88,6 +89,7 @@ const cycle: Plugin = {
   text: 'The period and migraines, day by day.',
   author: 'Angelo Tsiflas',
   page: CycleView,
+  picture: Picture,
   // (This month stays this month.)
   place: { get: () => (month.value === monthOf(todayIso()) ? undefined : month.value), set: (v) => month.set(typeof v === 'string' ? v : monthOf(todayIso())) },
   // The month after its name, and in the head: this month, the lock, the arrows of the month.

@@ -9,6 +9,7 @@ import type { PageProps, Plugin } from '../../lib/plugins';
 import { useSignal } from '../../lib/signal';
 import { useTags } from '../../lib/tags';
 import { BoardLock, boardChoices, NameField, NewGroupDialog } from './boards';
+import { Picture } from './picture';
 import { view } from './prefs';
 import { DataCard, LockCard, TrayCard } from './settings';
 import { boards, canOpen, changeBoard, closeBoard, lock, NAME, nameOf, openBoard, readState } from './store';
@@ -125,6 +126,7 @@ const canvas: Plugin = {
   text: 'Canvases for pictures, notes, sketches and links.',
   author: 'Angelo Tsiflas',
   page: CanvasView,
+  picture: Picture,
   place: { get: () => view.value.open, set: (id) => (typeof id === 'string' ? openBoard(id) : closeBoard()) },
   title: CanvasTitle,
   lead: CanvasLead,

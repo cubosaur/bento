@@ -79,8 +79,8 @@ const FILMS = [
     async (p) => {
       const open = async (name) => {
         await p.click(`document.querySelector('.tab-plus')`);
-        await wait(500);
-        await p.click(`[...document.querySelectorAll('.item-menu [role=menuitem]')].find((b) => b.textContent.trim() === ${JSON.stringify(name)})`);
+        await wait(1100);
+        await p.click(`document.querySelector('.newtab-tile[aria-label="${name}"]')`);
         await wait(1100);
       };
       await open('Calendar');
@@ -238,7 +238,8 @@ async function browser(size, look) {
       };
     },
     async close() {
-      await send('Browser.close').catch(() => undefined);
+      // (The browser may be gone before it answers.)
+      await Promise.race([send('Browser.close').catch(() => undefined), wait(2000)]);
       ws.close();
       // (It takes a moment until the browser lets go of its files. What stays is in the temporary folder.)
       await Promise.race([new Promise((r) => (proc.exitCode === null ? proc.once('exit', r) : r())), wait(3000)]);

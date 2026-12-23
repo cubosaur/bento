@@ -15,11 +15,12 @@ import { setSidebarPin, sidebarPin } from './lib/sidebar';
 import { Signal, toast, useSignal } from './lib/signal';
 import { splashDone, splashStep, splashUnderBar } from './lib/splash';
 import { startTabDrag, tabBox } from './lib/tabDrag';
-import { activeTab, addTabs, hasTabs, newTab, nowSays, patchTab, strip, viewInWindow } from './lib/tabs';
+import { activeTab, addEmpty, addTabs, EMPTY, hasTabs, newTab, nowSays, patchTab, strip, viewInWindow } from './lib/tabs';
 import { redo, redoChoice, undo, undoChoice } from './lib/undo';
 import { RowMenu } from './components/ItemMenus';
 import { HostDialogs } from './components/HostDialogs';
 import { Tabs } from './components/Tabs';
+import { NewTab } from './views/NewTab';
 
 const SettingsView = later(() => import('./views/SettingsView').then((m) => m.SettingsView));
 
@@ -59,10 +60,12 @@ export function App() {
   /** The tab that shows (lib/tabs.ts; a browser and the phone have one): its page and its week. */
   const tab = activeTab(useSignal(strip));
   const asked = tab.view;
-  /** The plugin whose page shows (null: Settings). A page that is not there (its plugin was
-   *  turned off, here or on another device) is home. */
-  const page = asked === SETTINGS ? null : (shown.find((p) => p.id === asked) ?? shown[0] ?? null);
-  const view = page?.id ?? SETTINGS;
+  /** A new tab: no page yet, but all of them to pick from. */
+  const empty = hasTabs && asked === EMPTY;
+  /** The plugin whose page shows (null: Settings, or an empty tab). A page that is not there (its
+   *  plugin was turned off, here or on another device) is home. */
+  const page = empty || asked === SETTINGS ? null : (shown.find((p) => p.id === asked) ?? shown[0] ?? null);
+  const view = empty ? EMPTY : (page?.id ?? SETTINGS);
   const [showNews, setShowNews] = useState(false);
   /** Bento knows who is signed in and has the tags: from the copy on this device at once, else
    *  when the server answered (or could not be reached). */
@@ -289,7 +292,7 @@ export function App() {
   const Head = page?.head;
   const Lead = page?.lead;
   const Title = page?.title;
-  const title = page?.name ?? 'Settings';
+  const title = empty ? 'New tab' : (page?.name ?? 'Settings');
 
   const navItem = (id: string, icon: string, label: string, Mark?: ComponentType) => {
     // A tab is held and dragged to another place (lib/tabDrag.ts); Settings stays at the
@@ -412,7 +415,16 @@ export function App() {
           </span>
         </header>
       ) : (
-        <div className={`titlebar${desktop ? ' desktop' : ''}`} onMouseDown={onTitleBarMouseDown}>
+        <div
+          className={`titlebar${desktop ? ' desktop' : ''}`}
+          onMouseDown={(e) => {
+            // (The middle button does not scroll here.)
+            if (e.button === 1) e.preventDefault();
+            onTitleBarMouseDown(e);
+          }}
+          // A middle click where nothing is opens a tab; on a tab it closes that one (Tabs.tsx).
+          onAuxClick={(e) => hasTabs && e.button === 1 && !(e.target as HTMLElement).closest('.tab, button, a') && addEmpty()}
+        >
           {menuButton}
           {/* The page that shows says its name here, so it has no heading of its own. */}
           {hasTabs ? (
@@ -488,8 +500,8 @@ export function App() {
             </header>
           )}
 
-          {/* The page of the plugin whose tab is open, or Settings. */}
-          {Page ? <Page key={`${tab.id}:${view}`} {...pageProps} /> : <SettingsView mobile={mobile} onWhatsNew={() => setShowNews(true)} />}
+          {/* The page of the plugin whose tab is open, Settings, or the pages to pick from. */}
+          {empty ? <NewTab key={tab.id} go={setView} onMenu={(id, at) => setNavMenu({ id, ...at })} /> : Page ? <Page key={`${tab.id}:${view}`} {...pageProps} /> : <SettingsView mobile={mobile} onWhatsNew={() => setShowNews(true)} />}
         </main>
       </div>
 

@@ -1,6 +1,7 @@
 import { later } from '../../lib/later';
 import type { PageProps, Plugin } from '../../lib/plugins';
 import { MoreChoice, ViewChoice } from './Choices';
+import { Picture } from './picture';
 import { byWeek } from './prefs';
 import { ConnectionCard, DataCard, ShowCard } from './settings';
 import { live } from './store';
@@ -18,6 +19,7 @@ const fitness: Plugin = {
   text: 'Sleep, heart, energy and activities from your Garmin watch.',
   author: 'Angelo Tsiflas',
   page: FitnessView,
+  picture: Picture,
   // Day and Week are the page of a week; Trends is not.
   byWeek,
   // On a PC the views stand at the left of the first line, their choices at its right. (In one

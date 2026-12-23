@@ -4,6 +4,7 @@ import { primeNotes } from '../../lib/notes';
 import type { Plugin } from '../../lib/plugins';
 import type { Signal } from '../../lib/signal';
 import { byWeek, ID, notesOffer } from './asked';
+import { Picture } from './picture';
 
 const MeetingNotes = later(() => import('./MeetingNotes').then((m) => m.MeetingNotes));
 
@@ -26,6 +27,7 @@ const meetings: Plugin = {
   text: 'Your notes of your meetings.',
   author: 'Angelo Tsiflas',
   page: MeetingNotes,
+  picture: Picture,
   // (Only while the notes are grouped by week.)
   byWeek,
   offers: { 'meetings.notes': notesOffer },

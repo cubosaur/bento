@@ -1,8 +1,8 @@
 import { useEffect, useLayoutEffect, useRef, useState, type MouseEvent as ReactMouseEvent, type ReactNode } from 'react';
-import { pluginOf, usePlugins } from '../lib/plugins';
+import { pluginOf } from '../lib/plugins';
 import { useSignal } from '../lib/signal';
 import { startTabMove } from '../lib/tabMove';
-import { addTabs, closeTab, duplicateTab, newTab, reopen, showTab, slotIs, stepTab, strip, tabOver, tabToWindow, titleOf } from '../lib/tabs';
+import { addEmpty, closeTab, duplicateTab, EMPTY, reopen, showTab, slotIs, stepTab, strip, tabOver, tabToWindow, titleOf } from '../lib/tabs';
 import { inPage } from '../lib/zoom';
 import { Icon } from './Icon';
 import { RowMenu } from './ItemMenus';
@@ -17,16 +17,14 @@ const LETTERS = 106;
 const FREE = 40;
 const GAP = 2;
 
+const iconOf = (view: string) => (view === EMPTY ? 'apps' : view === 'settings' ? 'gear' : (pluginOf(view)?.icon ?? 'gear'));
+
 export function Tabs({ now, says }: { now: ReactNode; says: string }) {
   const { tabs, active } = useSignal(strip);
   const over = useSignal(tabOver);
-  const { shown } = usePlugins();
   const box = useRef<HTMLDivElement>(null);
-  const plus = useRef<HTMLButtonElement>(null);
   const [mini, setMini] = useState(false);
   const [menu, setMenu] = useState<{ id: string; x: number; y: number } | null>(null);
-  /** The pages to open in a new tab; `keys`: opened by Ctrl+T, so the arrows move in it. */
-  const [adding, setAdding] = useState<'mouse' | 'keys' | null>(null);
 
   // How much room a tab has (measured without the tabs, so it does not go back and forth).
   const fit = useRef(() => {});
@@ -71,7 +69,7 @@ export function Tabs({ now, says }: { now: ReactNode; says: string }) {
       if (!e.ctrlKey || e.altKey || e.metaKey) return;
       const k = e.key.toLowerCase();
       if (k === 't' && e.shiftKey) void reopen();
-      else if (k === 't') setAdding((a) => (a ? null : 'keys'));
+      else if (k === 't') addEmpty();
       else if (k === 'w' && !e.shiftKey) closeTab(strip.value.active);
       else if (k === 'tab') stepTab(e.shiftKey ? -1 : 1);
       else return;
@@ -81,24 +79,6 @@ export function Tabs({ now, says }: { now: ReactNode; says: string }) {
     window.addEventListener('keydown', key, true);
     return () => window.removeEventListener('keydown', key, true);
   }, []);
-  // Ctrl+T: the arrows and Enter pick the page.
-  useEffect(() => {
-    if (adding !== 'keys') return;
-    const rows = () => [...document.querySelectorAll<HTMLElement>('.item-menu [role="menuitem"]')];
-    const first = requestAnimationFrame(() => rows()[0]?.focus());
-    const key = (e: KeyboardEvent) => {
-      const by = e.key === 'ArrowDown' ? 1 : e.key === 'ArrowUp' ? -1 : 0;
-      const all = rows();
-      if (!by || !all.length) return;
-      e.preventDefault();
-      all[(all.indexOf(document.activeElement as HTMLElement) + by + all.length) % all.length].focus();
-    };
-    window.addEventListener('keydown', key);
-    return () => {
-      cancelAnimationFrame(first);
-      window.removeEventListener('keydown', key);
-    };
-  }, [adding]);
 
   const middle = (e: ReactMouseEvent) => e.button === 1 && e.preventDefault();
   return (
@@ -129,7 +109,7 @@ export function Tabs({ now, says }: { now: ReactNode; says: string }) {
                 setMenu({ id: t.id, x: e.clientX, y: e.clientY });
               }}
             >
-              <Icon name={t.view === 'settings' ? 'gear' : (pluginOf(t.view)?.icon ?? 'gear')} size={15} />
+              <Icon name={iconOf(t.view)} size={15} />
               {on ? <h1>{now}</h1> : <span>{title}</span>}
               <button className="icon-btn quiet" aria-label={`Close ${title}`} title="Close tab (Ctrl+W)" onClick={() => closeTab(t.id)}>
                 <Icon name="close" size={12} />
@@ -139,10 +119,9 @@ export function Tabs({ now, says }: { now: ReactNode; says: string }) {
         })}
         {mark !== null && <i className="tab-mark" style={{ left: mark }} />}
       </div>
-      <button ref={plus} className={`icon-btn quiet tab-plus${adding ? ' active' : ''}`} aria-label="New tab" title="New tab (Ctrl+T)" onClick={() => setAdding(adding ? null : 'mouse')}>
+      <button className="icon-btn quiet tab-plus" aria-label="New tab" title="New tab (Ctrl+T)" onClick={addEmpty}>
         <Icon name="plus" size={15} />
       </button>
-      {adding && plus.current && <RowMenu anchor={plus.current} width={190} onClose={() => setAdding(null)} choices={shown.map((p) => ({ icon: p.icon, label: p.name, onPick: () => addTabs([newTab(p.id)]) }))} />}
       {menu && (
         <RowMenu
           at={menu}

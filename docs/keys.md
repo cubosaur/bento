@@ -5,15 +5,15 @@
   <img src="pictures/tabs-light.webp" alt="New tabs are opened for Calendar and Consistency, and picked one after the other">
 </picture>
 
-Each tab keeps its own page and its own week. Drag a tab in the title bar, onto another window of Bento, or anywhere else for a new window. Windows and tabs come back when you start Bento again.
+Each tab keeps its own page and its own week. Drag a tab in the title bar, onto another window of Bento, or anywhere else for a new window. Windows and tabs come back when you start Bento again. A new tab shows your pages as icons, cards or small pages: Settings, Appearance.
 
 | Keys | |
 | --- | --- |
-| Ctrl+T, or **+** | New tab |
+| Ctrl+T, **+**, or the middle button on the free part of the title bar | New tab, with your pages to pick from |
 | Ctrl+W, or the middle button | Close the tab |
 | Ctrl+Tab, Ctrl+Shift+Tab | Next tab, the one before |
 | Ctrl+Shift+T | Bring back the last tab or window |
-| Ctrl+click in the sidebar | Open a page in a new tab |
+| Ctrl+click in the sidebar or in a new tab | Open a page in a new tab |
 | Ctrl+← Ctrl+→ | The week before, the next week |
 | Ctrl+. | This week |
 | Ctrl+Z, Ctrl+Y | Undo, redo |
