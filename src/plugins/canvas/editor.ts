@@ -5,6 +5,7 @@
 import { HOLD_MS, noClick, TOUCH_DEVICE } from '../../lib/app';
 import { calm } from '../../lib/look';
 import { toast } from '../../lib/signal';
+import { undo, undoKey } from '../../lib/undo';
 import { inPage } from '../../lib/zoom';
 import type { ArrowElement, CanvasElement, FrameElement, ImageElement, LinkElement, PenElement, ShapeElement, StickyElement, TextElement } from './model';
 import { LINK_H, LINK_W, nameOfUrl } from './model';
@@ -1403,9 +1404,14 @@ export class Editor {
     else patchOne(this.session, id, { text } as Partial<TextElement>);
   }
 
+  /** What the field has and the canvas not yet (TextEditor.tsx sends it a moment after a key). */
+  typed: (() => void) | null = null;
+
   commitEditing(): void {
     const id = this.editing.value;
     if (!id) return;
+    this.typed?.();
+    this.typed = null;
     this.editing.set(null);
     this.fitEditingText.cancel();
     const el = this.session.store.get(id);
@@ -1417,6 +1423,15 @@ export class Editor {
     this.session.endGesture();
     // Store the size of the text (for selection and fit).
     if (el?.type === 'text') requestAnimationFrame(() => this.measureText(id));
+  }
+
+  /** Ctrl+Z in a field in which nothing was typed: the thing it was made with goes, else the last
+   *  change is taken back. */
+  undoEditing(): void {
+    const id = this.editing.value;
+    this.commitEditing();
+    // (A new text without a word is gone already, and is no step.)
+    if (id && this.session.store.get(id)) undo();
   }
 
   /** While a text is edited: its box is the size of the text field (world px). */
@@ -1623,6 +1638,8 @@ export class Editor {
     const boxes = () => new Map<string, Was>(this.session.store.all().map((e) => [e.id, { x: e.x, y: e.y, w: e.w, h: e.h, moveOnly: e.type === 'arrow' }]));
     const was = boxes();
     glideFrames();
+    // (The box of a crop is of the picture as it was.)
+    this.cancelCrop();
     change();
     // (Sizes of texts that were measured later are no steps: their frames fit again.)
     const frames = this.session.store.all().filter((e) => e.type === 'frame');
@@ -2118,9 +2135,16 @@ export class Editor {
       }
       return;
     }
+    // Ctrl+Z during a crop or a drag: that is what is taken back.
+    if (undoKey(e) === 'undo' && (this.cropping.value || (this.gesture && this.gesture.kind !== 'pan' && this.gesture.kind !== 'pinch'))) {
+      if (this.gesture) this.dropGesture();
+      else this.cancelCrop();
+      e.preventDefault();
+      return;
+    }
     if (ctrl) {
       const lk = k.toLowerCase();
-      // (Ctrl+Z and Ctrl+Y are of all of Bento, Ctrl + and Ctrl − its text size: App.tsx.)
+      // (Else Ctrl+Z and Ctrl+Y are of all of Bento, Ctrl + and Ctrl − its text size: App.tsx.)
       if (lk === 'a') this.selectAll();
       else if (lk === 'd') this.duplicate();
       else if (lk === 'g' && e.shiftKey) this.ungroup();

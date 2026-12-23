@@ -1811,7 +1811,8 @@ kbd {
   max-width: min(560px, calc(100vw / var(--zoom, 1) - 32px));
 }
 /* (Not over the foot of the open sidebar: a tap on the save dot is told here.) */
-.app:has(.sidebar.over.open) .toasts {
+.app:has(.sidebar.over.open) .toasts,
+.app:has(.cv-root) .toasts {
   bottom: 84px;
 }
 /* A reminder that is told in Bento (lib/notify.ts): with a bell, until its time or a click. */

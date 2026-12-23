@@ -6,6 +6,7 @@ import type { Editor } from './editor';
 import { rotationStyle } from './elements';
 import { fontStyle, fontsVersion } from './fonts';
 import { useSignal } from '../../lib/signal';
+import { undoKey } from '../../lib/undo';
 import type { Session } from './doc';
 import { useStoreVersion } from './hooks';
 import { ink, sticky } from './palette';
@@ -54,18 +55,20 @@ function Field({ editor, el }: { editor: Editor; el: CanvasElement }) {
     },
     [editor, el.id],
   );
-  const finish = () => {
-    clearTimeout(timer.current);
-    editor.setText(el.id, latest.current);
-    editor.commitEditing();
-  };
-  useEffect(
-    () => () => {
+  // However the field is left (a click on the canvas, Escape, another page): what was typed last is
+  // in the canvas before its step of Undo ends.
+  useEffect(() => {
+    const typed = () => {
       clearTimeout(timer.current);
-      if (latest.current !== initial) editor.setText(el.id, latest.current);
-    },
-    [],
-  );
+      editor.setText(el.id, latest.current);
+    };
+    editor.typed = typed;
+    return () => {
+      if (editor.typed !== typed) return;
+      typed();
+      editor.typed = null;
+    };
+  }, []);
 
   const common = {
     ref,
@@ -76,13 +79,17 @@ function Field({ editor, el }: { editor: Editor; el: CanvasElement }) {
       setValue(e.target.value);
       push(e.target.value);
     },
-    onBlur: finish,
+    onBlur: () => editor.commitEditing(),
     onPointerDown: (e: React.PointerEvent) => e.stopPropagation(),
-    onKeyDown: (e: React.KeyboardEvent) => {
+    onKeyDown: (e: React.KeyboardEvent<HTMLTextAreaElement | HTMLInputElement>) => {
       e.stopPropagation();
       if (e.key === 'Escape' || (e.key === 'Enter' && (e.ctrlKey || e.metaKey || el.type === 'frame'))) {
         e.preventDefault();
         ref.current?.blur();
+      } else if (undoKey(e.nativeEvent) === 'undo' && e.currentTarget.value === initial) {
+        // Nothing is typed (any more): the field has nothing to take back, so the canvas does.
+        e.preventDefault();
+        editor.undoEditing();
       }
     },
   };

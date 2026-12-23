@@ -2,7 +2,7 @@
 
 One section for each day, newest first. Each change shows the version it came with (for example `2.0`), the newest version first. Labels: `NEW` a new feature, `IMPROVED` a feature that works better, `FIXED` a problem that is gone. Each line is short: what changed, in a few plain words. A change only for the desktop or only for Android says so after its version (`Desktop`, `Android`).
 
-## 23 December 2026 - Version 2.4
+## 23 December 2026 - Version 2.5
 
 `NEW`
 - `2.4` `Desktop` **A new tab shows all your pages.** The +, Ctrl+T, or a middle click on the free part of the title bar.
@@ -17,6 +17,7 @@ One section for each day, newest first. Each change shows the version it came wi
 - `2.0` **Bento is open source.** Settings, About leads to its code, and to the page for problems and ideas.
 
 `IMPROVED`
+- `2.5` **Undo in a canvas stays in that canvas.** It never changes another page, and never takes the canvas itself away.
 - `2.2` `Desktop` **The title bar is on one line.** The menu button, the tabs, their × and the +.
 - `2.2` `Desktop` **The pin goes in when you pin the sidebar.** It and the save dot move under the pointer.
 - `2.1` `Desktop` **A calmer first page in the installer.** The dots cover the whole side, with the logo in the middle.
@@ -24,6 +25,10 @@ One section for each day, newest first. Each change shows the version it came wi
 - `2.0` **More room for the page.** Its title is in the title bar now.
 
 `FIXED`
+- `2.5` **A text on a canvas is no longer lost** when you click elsewhere right after typing.
+- `2.5` **Undo takes a new note away together with its text.**
+- `2.5` `Desktop` **Ctrl+Z works in a new note or text that is still empty,** and while you crop or drag.
+- `2.5` **"Undone" no longer covers the Undo button of a canvas.**
 - `2.3` **The arrow of every button with a list is level with its words.** Tag, Participation and Repeat.
 - `2.2` **The arrow next to the name of a canvas is level with it.**
 - `2.2` `Desktop` **A button you clicked shows its tip again** when you come back to it.

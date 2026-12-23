@@ -16,7 +16,7 @@ import { Signal, toast, useSignal } from './lib/signal';
 import { splashDone, splashStep, splashUnderBar } from './lib/splash';
 import { startTabDrag, tabBox } from './lib/tabDrag';
 import { activeTab, addEmpty, addTabs, EMPTY, hasTabs, newTab, nowSays, patchTab, strip, viewInWindow } from './lib/tabs';
-import { redo, redoChoice, undo, undoChoice } from './lib/undo';
+import { redo, redoChoice, undo, undoChoice, undoKey } from './lib/undo';
 import { RowMenu } from './components/ItemMenus';
 import { HostDialogs } from './components/HostDialogs';
 import { Tabs } from './components/Tabs';
@@ -209,14 +209,12 @@ export function App() {
   // not on the canvas of the weekly notes, which had its own.)
   useEffect(() => {
     const key = (e: KeyboardEvent) => {
-      if (e.defaultPrevented || e.altKey || !(e.ctrlKey || e.metaKey)) return;
-      const k = e.key.toLowerCase();
-      const back = k === 'z' && !e.shiftKey;
-      if (!back && k !== 'y' && !(k === 'z' && e.shiftKey)) return;
+      const what = undoKey(e);
+      if (e.defaultPrevented || !what) return;
       const target = e.target as HTMLElement | null;
       if (target?.closest?.('input, textarea, select, [contenteditable="true"]') || document.querySelector('.dialog-backdrop')) return;
       e.preventDefault();
-      if (back) undo();
+      if (what === 'undo') undo();
       else redo();
     };
     window.addEventListener('keydown', key);

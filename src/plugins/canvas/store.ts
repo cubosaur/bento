@@ -6,7 +6,7 @@ import { holdSave, settled, track } from '../../lib/saver';
 import { Changes, copyDelete, copyGet, copyPut } from '../../lib/store';
 import { Signal, toast } from '../../lib/signal';
 import { tagHolder } from '../../lib/tags';
-import { remember, type Can } from '../../lib/undo';
+import { remember, undoPlace, type Can } from '../../lib/undo';
 import { coverOf, wordsOf } from './coverData';
 import { CanvasStore, sameThing, Session, stepped, type Changed, type Now } from './doc';
 import { dropPreviews } from './media';
@@ -60,6 +60,9 @@ export const groups = new Signal<Group[]>([]);
 export const tray = new Signal<TrayItem[]>([]);
 /** The canvas that is open, once its page shows. */
 export const session = new Signal<Session | null>(null);
+/** While a canvas is open, Undo is about it alone (lib/undo.ts). */
+const stepsOf = (id: string) => `canvas:${id}`;
+session.subscribe(() => undoPlace(session.value ? stepsOf(session.value.id) : ''));
 
 export const boardOf = (id: string): Board | undefined => boards.value?.find((b) => b.id === id);
 /** "Untitled" for a canvas without a name. */
@@ -243,17 +246,24 @@ function putBoard(b: Board): void {
   void saveBoard(b, was);
 }
 
+/** Canvases that were made in this window and have nothing done on them yet: only so long can Undo
+ *  take the whole canvas away (what takes that step off, by canvas). */
+const untouched = new Map<string, () => void>();
+
 export function newBoard(name: string, groupId: string | null, tagId: string | null): string {
   const now = new Date().toISOString();
   const b: Board = { id: newId(), name: name.trim(), groupId, tagId, locked: false, cover: '', words: '', createdAt: now, changedAt: now };
   putBoard(b);
   fresh.add(b.id);
-  remember(
-    'new canvas',
-    () => dropBoard(b.id),
-    () => putBoard(b),
-    false,
-    (back) => (back ? canRun(b.id) : 'yes'),
+  untouched.set(
+    b.id,
+    remember(
+      'new canvas',
+      () => dropBoard(b.id),
+      () => putBoard(b),
+      false,
+      (back) => (back ? canRun(b.id) : 'yes'),
+    ),
   );
   return b.id;
 }
@@ -385,12 +395,15 @@ export function duplicateBoard(b: Board): void {
       const out = await lock.ask<Board>(`/boards/${b.id}/copy`, lock.send({ to, name: `${nameOf(b)} copy`, pin }));
       boards.set([...(boards.value ?? []), out]);
       keepCopy();
-      remember(
-        'duplicate',
-        () => dropBoard(to),
-        () => putBoard(out),
-        true,
-        (undo) => (undo ? canRun(to) : 'yes'),
+      untouched.set(
+        to,
+        remember(
+          'duplicate',
+          () => dropBoard(to),
+          () => putBoard(out),
+          true,
+          (undo) => (undo ? canRun(to) : 'yes'),
+        ),
       );
       return { ok: true };
     } catch (err) {
@@ -686,6 +699,8 @@ const SAVE_MS = 600;
 const PART = 700_000;
 
 function changedOn(id: string, now: ReadonlyMap<string, Now>): void {
+  untouched.get(id)?.();
+  untouched.delete(id);
   const w = waiting.get(id) ?? { set: new Map(), del: new Set(), at: new Map() };
   waiting.set(id, w);
   for (const [k, el] of now) {
@@ -827,6 +842,7 @@ function rememberOn(id: string, label: string, c: Changed, alone: boolean): void
     () => putBack(id, c, false),
     alone,
     () => canRun(id),
+    stepsOf(id),
   );
 }
 
