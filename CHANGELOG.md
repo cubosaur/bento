@@ -2,7 +2,7 @@
 
 One section for each day, newest first. Each change shows the version it came with (for example `2.0`), the newest version first. Labels: `NEW` a new feature, `IMPROVED` a feature that works better, `FIXED` a problem that is gone. Each line is short: what changed, in a few plain words. A change only for the desktop or only for Android says so after its version (`Desktop`, `Android`).
 
-## 23 December 2026 - Version 2.2
+## 23 December 2026 - Version 2.3
 
 `NEW`
 - `2.1` `Desktop` **Add Bento to the taskbar from the installer.** Windows asks once Bento is open. Needs Windows 11 24H2 or later.
@@ -22,6 +22,7 @@ One section for each day, newest first. Each change shows the version it came wi
 - `2.0` **More room for the page.** Its title is in the title bar now.
 
 `FIXED`
+- `2.3` **The arrow of every button with a list is level with its words.** Tag, Participation and Repeat.
 - `2.2` **The arrow next to the name of a canvas is level with it.**
 - `2.2` `Desktop` **A button you clicked shows its tip again** when you come back to it.
 - `2.1` `Desktop` **The installer can remove an earlier Bento again.** Until now it stopped at "Bento could not be removed".

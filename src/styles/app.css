@@ -1826,8 +1826,9 @@ kbd {
   flex: none;
   color: var(--text-dim);
 }
-/* (The middle of small letters is lower than the middle of their line.) */
-.cv-title > [data-icon='down'] {
+/* The arrow of a button that opens a list (a canvas, a tag, Participation, Repeat) is level with the
+   small letters before it: their middle is lower than the middle of the line. */
+:is(.cv-title, .tag-drop, .form-drop) > [data-icon='down'] {
   position: relative;
   top: 0.11em;
 }
