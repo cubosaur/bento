@@ -29,6 +29,7 @@ const P: Record<string, string> = {
   update: 'M12 21a9 9 0 100-18 9 9 0 000 18zM12 16.5v-9M8.5 11L12 7.5l3.5 3.5',
   textSmaller: 'M4 19l4-9.5 4 9.5M5.6 15.5h4.8M15 8h6',
   textBigger: 'M3 20l6-15 6 15M5.3 14.5h7.4M19 4v6M16 7h6',
+  // The pin of the sidebar. (Drawn in Icon: its head and its needle move.)
   pin: 'M9 4h6l-1 6 3 3H7l3-3zM12 13v7',
   // Bento
   italic: 'M10 4h8M6 20h8M14 4l-4 16',
@@ -233,6 +234,11 @@ export function Icon({ name, size = 18 }: { name: IconName | string; size?: numb
           <path d="M4 7h16" />
           <path className="m2" d="M4 12h16" />
           <path d="M4 17h16" />
+        </>
+      ) : name === 'pin' ? (
+        <>
+          <path className="p-head" d="M9 4h6l-1 6 3 3H7l3-3z" />
+          <path className="p-needle" d="M12 13v7" />
         </>
       ) : name === 'today' ? (
         <>

@@ -85,11 +85,11 @@ export function initTips(): void {
     (e) => {
       if (e.pointerType === 'touch') return;
       const el = (e.target as Element | null)?.closest?.<HTMLElement>('[data-tip]') ?? null;
+      // (Also when it was left for a place without a tip.)
+      if (el !== quiet) quiet = null;
       if (el === target) return;
       hide();
-      if (el === quiet) return;
-      quiet = null;
-      if (!el) return;
+      if (!el || el === quiet) return;
       target = el;
       timer = window.setTimeout(show, Date.now() < warmUntil ? 60 : DELAY_MS);
     },

@@ -102,8 +102,20 @@
 :root[data-motion] .icon-btn.quiet:is(:hover, :active):not(:disabled) {
   scale: 1;
 }
-:root[data-motion] [data-icon='menu'] .m2 {
+:root[data-motion] :is([data-icon='menu'] .m2, [data-icon='pin'] :is(.p-head, .p-needle)) {
   transition: transform 0.45s var(--m-spring);
+}
+/* The save dot answers as the pin next to it does: it lifts and grows a little. (Not to a finger,
+   which would leave it so.) */
+:root[data-motion] .save-state .status-dot {
+  transition:
+    background 0.2s ease,
+    translate 0.5s var(--m-spring),
+    scale 0.5s var(--m-spring);
+}
+:root[data-motion] .sidebar:not(.touch) .save-state:hover .status-dot {
+  translate: 0 -1.5px;
+  scale: 1.3;
 }
 /* "Check for updates" while the update pop-up shows: the pop-up hops, so the eye finds it. */
 @keyframes m-nudge {
@@ -404,11 +416,21 @@
   --ir: 12deg;
   --is: 0;
 }
-[data-icon='pin'],
 [data-icon='place'] {
   --iy: -1.5px;
   --ir: 0deg;
   --is: 0.05;
+}
+/* The pin lifts and leans, ready to go in; one that is in stands straight (app.css). */
+[data-icon='pin'] {
+  --iy: -1.5px;
+  --ir: 18deg;
+  --is: 0.05;
+}
+.pin-btn.active [data-icon='pin'] {
+  --iy: 0px;
+  --ir: 0deg;
+  --is: 0;
 }
 [data-icon='link'] {
   --ir: -35deg;

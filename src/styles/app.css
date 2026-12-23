@@ -1067,13 +1067,13 @@ kbd {
 .win-tab {
   flex: 0 1 206px;
   min-width: 0;
-  height: 31px;
+  height: 34px;
   margin: 0 0 -1px 5px;
   align-self: flex-end;
   display: flex;
   align-items: center;
   gap: 7px;
-  padding: 0 12px 0 10px;
+  padding: 0 12px 4px 10px;
   border: 1px solid var(--border-2);
   border-bottom: 0;
   border-radius: 8px 8px 0 0;
@@ -1104,7 +1104,9 @@ kbd {
   margin-left: 6px;
   vertical-align: -1px;
 }
-/* The tabs of a window (components/Tabs.tsx). */
+/* The tabs of a window (components/Tabs.tsx). They stand at the bottom of the title bar, and the
+   room under their words puts these, their cross, the +, the menu button and the buttons of the
+   window on one line: the middle of the bar. */
 .strip {
   position: relative;
   flex: 0 1 auto;
@@ -1120,11 +1122,11 @@ kbd {
   flex: 0 1 206px;
   width: 206px;
   min-width: 46px;
-  height: 30px;
+  height: 33px;
   display: flex;
   align-items: center;
   gap: 7px;
-  padding: 0 5px 0 10px;
+  padding: 0 5px 3px 10px;
   border: 1px solid transparent;
   border-bottom: 0;
   border-radius: 8px 8px 0 0;
@@ -1151,8 +1153,9 @@ kbd {
   color: var(--text);
 }
 .tab.on {
-  height: 31px;
+  height: 34px;
   margin-bottom: -1px;
+  padding-bottom: 4px;
   background: var(--panel-2);
   border-color: var(--border-2);
   color: var(--text);
@@ -1178,8 +1181,11 @@ kbd {
 .tab.lift {
   opacity: 0.35;
 }
-/* Three letters or fewer would show: every tab is its icon. */
+/* Three letters or fewer would show: every tab is its icon. (The last pixel is for the tab that
+   shows, which covers the line under the bar: without it the strip could scroll down by it.) */
 .strip.mini {
+  margin-bottom: -1px;
+  padding-bottom: 1px;
   overflow: auto hidden;
   scrollbar-width: none;
 }
@@ -1187,8 +1193,11 @@ kbd {
   flex: 0 1 38px;
   width: 38px;
   min-width: 28px;
-  padding: 0;
+  padding: 0 0 3px;
   justify-content: center;
+}
+.strip.mini .tab.on {
+  padding-bottom: 4px;
 }
 .strip.mini .tab > :is(h1, span, .icon-btn) {
   display: none;
@@ -1196,8 +1205,8 @@ kbd {
 /* Where a dragged tab lands. */
 .tab-mark {
   position: absolute;
-  top: 7px;
-  bottom: 3px;
+  top: 5px;
+  bottom: 5px;
   width: 2px;
   margin-left: -1px;
   border-radius: 2px;
@@ -1264,9 +1273,29 @@ kbd {
 .icon-btn.quiet.active {
   color: var(--accent-text);
 }
-/* (Pinned or not must show at a glance.) */
-.icon-btn.quiet.pin-btn.active {
-  color: var(--link);
+/* The pin: grey, and bright under the pointer and while the sidebar is pinned. */
+.icon-btn.quiet.pin-btn {
+  color: var(--text-dim);
+}
+.icon-btn.quiet.pin-btn:is(:hover, .active) {
+  color: var(--text);
+}
+/* Pinned it is pressed in: its tip stays where it is, and the head comes down the needle. Under the
+   pointer it gives a little. */
+[data-icon='pin'] .p-needle {
+  transform-origin: 12px 20px;
+}
+.pin-btn.active .p-head {
+  transform: translateY(4px);
+}
+.pin-btn.active .p-needle {
+  transform: scaleY(0.43);
+}
+.pin-btn.active:hover .p-head {
+  transform: translateY(2.8px);
+}
+.pin-btn.active:hover .p-needle {
+  transform: scaleY(0.6);
 }
 /* The three lines: the middle one gives way, and stays so while the sidebar is open. */
 [data-icon='menu'] .m2 {
@@ -1796,6 +1825,11 @@ kbd {
 .cv-title > svg {
   flex: none;
   color: var(--text-dim);
+}
+/* (The middle of small letters is lower than the middle of their line.) */
+.cv-title > [data-icon='down'] {
+  position: relative;
+  top: 0.11em;
 }
 .cv-title:hover,
 .cv-title.open {

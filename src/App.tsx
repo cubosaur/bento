@@ -452,7 +452,7 @@ export function App() {
             {navItem(SETTINGS, 'gear', 'Settings')}
             <SaveDot />
             {canPin && !alone && (
-              <button className={`icon-btn quiet pin-btn${pinned ? ' active' : ''}`} aria-label="Keep the sidebar open" aria-pressed={pinned} title={pinned ? 'Let it hide' : 'Keep it open'} onClick={() => setSidebarPin(!pinned)}>
+              <button className={`icon-btn quiet pin-btn${pinned ? ' active' : ''}`} aria-label="Keep sidebar pinned" aria-pressed={pinned} title={pinned ? 'Unpin sidebar' : 'Keep sidebar pinned'} onClick={() => setSidebarPin(!pinned)}>
                 <Icon name="pin" size={16} />
               </button>
             )}
